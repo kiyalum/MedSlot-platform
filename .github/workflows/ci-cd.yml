@@ -1,4 +1,4 @@
-name: CI
+name: CI/CD
 
 on:
   push:
@@ -13,15 +13,88 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare example env files for compose validation
+        run: |
+          [ -f ./medslot-app/.env ] || cp ./medslot-app/.env.example ./medslot-app/.env 2>/dev/null || touch ./medslot-app/.env
+          [ -f ./lab_gateway/.env ] || cp ./lab_gateway/.env.example ./lab_gateway/.env 2>/dev/null || touch ./lab_gateway/.env
+
       - name: Validate docker-compose.yml
         run: docker compose config --quiet
 
   medslot:
     runs-on: ubuntu-latest
     needs: compose-validate
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medslot_db
+          POSTGRES_USER: medslot
+          POSTGRES_PASSWORD: medslot_dev_pass
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install medslot dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r medslot-app/requirements.txt pytest pytest-django pytest-cov ruff
+
+      - name: Lint (ruff)
+        run: ruff check medslot-app
+
+      - name: Django check & deploy check
+        working-directory: medslot-app
+        env:
+          DJANGO_SETTINGS_MODULE: MedSlot.settings
+          SECRET_KEY: ci-secret-key-not-for-production
+          DEBUG: "False"
+          ALLOWED_HOSTS: localhost,127.0.0.1,medslot_api
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          MEDSLOT_DB_NAME: medslot_db
+          MEDSLOT_DB_USER: medslot
+          MEDSLOT_DB_PASSWORD: medslot_dev_pass
+          REDIS_URL: redis://localhost:6379/0
+          WEBHOOK_HMAC_SECRET: ci-hmac-secret
+        run: |
+          python manage.py check
+          python manage.py check --deploy
+
+      - name: Run pytest with coverage >= 70%
+        working-directory: medslot-app
+        env:
+          DJANGO_SETTINGS_MODULE: MedSlot.settings
+          SECRET_KEY: ci-secret-key-not-for-production
+          DEBUG: "False"
+          ALLOWED_HOSTS: localhost,127.0.0.1,medslot_api
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          MEDSLOT_DB_NAME: medslot_db
+          MEDSLOT_DB_USER: medslot
+          MEDSLOT_DB_PASSWORD: medslot_dev_pass
+          REDIS_URL: redis://localhost:6379/0
+          WEBHOOK_HMAC_SECRET: ci-hmac-secret
+        run: pytest --cov=apps --cov-fail-under=70
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -36,37 +109,82 @@ jobs:
           cache-to: type=gha,mode=max,scope=medslot
           tags: medslot-ci:latest
 
-      - name: Run Django system checks
-        env:
-          DJANGO_SETTINGS_MODULE: MedSlot.settings
-          SECRET_KEY: ci-secret-key-not-for-production
-          DEBUG: "False"
-          ALLOWED_HOSTS: localhost,127.0.0.1
-          DB_HOST: localhost
-          DB_PORT: "5432"
-          MEDSLOT_DB_NAME: medslot_db
-          MEDSLOT_DB_USER: medslot
-          MEDSLOT_DB_PASSWORD: medslot_dev_pass
-        run: |
-          docker run --rm \
-            -e DJANGO_SETTINGS_MODULE \
-            -e SECRET_KEY \
-            -e DEBUG \
-            -e ALLOWED_HOSTS \
-            -e DB_HOST \
-            -e DB_PORT \
-            -e MEDSLOT_DB_NAME \
-            -e MEDSLOT_DB_USER \
-            -e MEDSLOT_DB_PASSWORD \
-            medslot-ci:latest \
-            python manage.py check
-
   lab-gateway:
     runs-on: ubuntu-latest
     needs: compose-validate
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: lab_gateway_db
+          POSTGRES_USER: lab_user
+          POSTGRES_PASSWORD: lab_dev_pass
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lab_gateway dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r lab_gateway/requirements.txt pytest pytest-django pytest-cov ruff
+
+      - name: Lint (ruff)
+        run: ruff check lab_gateway
+
+      - name: Django check & deploy check
+        working-directory: lab_gateway
+        env:
+          DJANGO_SETTINGS_MODULE: Lab_Gateway.settings
+          SECRET_KEY: ci-secret-key-not-for-production
+          DEBUG: "False"
+          ALLOWED_HOSTS: localhost,127.0.0.1,lab_gateway_api
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          LAB_DB_NAME: lab_gateway_db
+          LAB_DB_USER: lab_user
+          LAB_DB_PASSWORD: lab_dev_pass
+          REDIS_URL: redis://localhost:6379/0
+          WEBHOOK_HMAC_SECRET: ci-hmac-secret
+          SERVICE_JWT_TOKEN: ci-service-jwt
+        run: |
+          python manage.py check
+          python manage.py check --deploy
+
+      - name: Run pytest with coverage >= 70%
+        working-directory: lab_gateway
+        env:
+          DJANGO_SETTINGS_MODULE: Lab_Gateway.settings
+          SECRET_KEY: ci-secret-key-not-for-production
+          DEBUG: "False"
+          ALLOWED_HOSTS: localhost,127.0.0.1,lab_gateway_api
+          DB_HOST: localhost
+          DB_PORT: "5432"
+          LAB_DB_NAME: lab_gateway_db
+          LAB_DB_USER: lab_user
+          LAB_DB_PASSWORD: lab_dev_pass
+          REDIS_URL: redis://localhost:6379/0
+          WEBHOOK_HMAC_SECRET: ci-hmac-secret
+          SERVICE_JWT_TOKEN: ci-service-jwt
+        run: pytest --cov=apps --cov-fail-under=70
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -80,28 +198,3 @@ jobs:
           cache-from: type=gha,scope=lab-gateway
           cache-to: type=gha,mode=max,scope=lab-gateway
           tags: lab-gateway-ci:latest
-
-      - name: Run Django system checks
-        env:
-          DJANGO_SETTINGS_MODULE: Lab_Gateway.settings
-          SECRET_KEY: ci-secret-key-not-for-production
-          DEBUG: "False"
-          ALLOWED_HOSTS: localhost,127.0.0.1
-          DB_HOST: localhost
-          DB_PORT: "5432"
-          LAB_DB_NAME: lab_gateway_db
-          LAB_DB_USER: lab_user
-          LAB_DB_PASSWORD: lab_dev_pass
-        run: |
-          docker run --rm \
-            -e DJANGO_SETTINGS_MODULE \
-            -e SECRET_KEY \
-            -e DEBUG \
-            -e ALLOWED_HOSTS \
-            -e DB_HOST \
-            -e DB_PORT \
-            -e LAB_DB_NAME \
-            -e LAB_DB_USER \
-            -e LAB_DB_PASSWORD \
-            lab-gateway-ci:latest \
-            python manage.py check
