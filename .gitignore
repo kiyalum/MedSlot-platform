@@ -1,0 +1,28 @@
+# Python & Django
+__pycache__/
+*.py[cod]
+*.log
+db.sqlite3
+staticfiles/
+media/
+
+# Virtualenv & IDE
+.venv/
+venv/
+.idea/
+*.iml
+.DS_Store
+
+# Secrets
+*.env
+.env
+
+# Tests & Celery
+.pytest_cache/
+.coverage
+htmlcov/
+celerybeat-schedule*
+
+# Frontend (якщо буде)
+node_modules/
+dist/

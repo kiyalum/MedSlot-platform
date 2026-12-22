@@ -1,0 +1,175 @@
+services:
+  postgres_medslot:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${MEDSLOT_DB_NAME:-medslot_db}
+      POSTGRES_USER: ${MEDSLOT_DB_USER:-medslot}
+      POSTGRES_PASSWORD: ${MEDSLOT_DB_PASSWORD:-medslot_dev_pass}
+    ports:
+      - "${MEDSLOT_DB_PORT:-5433}:5432"
+    volumes:
+      - pg_medslot_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres_lab:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${LAB_DB_NAME:-lab_gateway_db}
+      POSTGRES_USER: ${LAB_DB_USER:-lab_user}
+      POSTGRES_PASSWORD: ${LAB_DB_PASSWORD:-lab_dev_pass}
+    ports:
+      - "${LAB_DB_PORT:-5434}:5432"
+    volumes:
+      - pg_lab_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  medslot_api:
+    build:
+      context: ./medslot-app
+      dockerfile: Dockerfile
+    command: gunicorn MedSlot.wsgi:application --bind 0.0.0.0:8000 --workers 2
+    environment:
+      DJANGO_SETTINGS_MODULE: ${MEDSLOT_SETTINGS_MODULE:-MedSlot.settings}
+      DB_HOST: postgres_medslot
+      DB_PORT: "5432"
+      MEDSLOT_DB_NAME: ${MEDSLOT_DB_NAME:-medslot_db}
+      MEDSLOT_DB_USER: ${MEDSLOT_DB_USER:-medslot}
+      MEDSLOT_DB_PASSWORD: ${MEDSLOT_DB_PASSWORD:-medslot_dev_pass}
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/2
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    volumes:
+      - medslot_static:/app/staticfiles
+      - medslot_media:/app/media
+    depends_on:
+      postgres_medslot:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  medslot_worker:
+    build:
+      context: ./medslot-app
+      dockerfile: Dockerfile
+    command: celery -A MedSlot worker -l info
+    environment:
+      DJANGO_SETTINGS_MODULE: ${MEDSLOT_SETTINGS_MODULE:-MedSlot.settings}
+      DB_HOST: postgres_medslot
+      DB_PORT: "5432"
+      MEDSLOT_DB_NAME: ${MEDSLOT_DB_NAME:-medslot_db}
+      MEDSLOT_DB_USER: ${MEDSLOT_DB_USER:-medslot}
+      MEDSLOT_DB_PASSWORD: ${MEDSLOT_DB_PASSWORD:-medslot_dev_pass}
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/2
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      postgres_medslot:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  medslot_beat:
+    build:
+      context: ./medslot-app
+      dockerfile: Dockerfile
+    command: celery -A MedSlot beat -l info
+    environment:
+      DJANGO_SETTINGS_MODULE: ${MEDSLOT_SETTINGS_MODULE:-MedSlot.settings}
+      DB_HOST: postgres_medslot
+      DB_PORT: "5432"
+      MEDSLOT_DB_NAME: ${MEDSLOT_DB_NAME:-medslot_db}
+      MEDSLOT_DB_USER: ${MEDSLOT_DB_USER:-medslot}
+      MEDSLOT_DB_PASSWORD: ${MEDSLOT_DB_PASSWORD:-medslot_dev_pass}
+      REDIS_URL: redis://redis:6379/1
+      CELERY_BROKER_URL: redis://redis:6379/2
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+    depends_on:
+      postgres_medslot:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  lab_gateway_api:
+    build:
+      context: ./lab_gateway
+      dockerfile: Dockerfile
+    command: gunicorn Lab_Gateway.wsgi:application --bind 0.0.0.0:8001 --workers 2
+    environment:
+      DJANGO_SETTINGS_MODULE: ${LAB_SETTINGS_MODULE:-Lab_Gateway.settings}
+      DB_HOST: postgres_lab
+      DB_PORT: "5432"
+      LAB_DB_NAME: ${LAB_DB_NAME:-lab_gateway_db}
+      LAB_DB_USER: ${LAB_DB_USER:-lab_user}
+      LAB_DB_PASSWORD: ${LAB_DB_PASSWORD:-lab_dev_pass}
+      REDIS_URL: redis://redis:6379/3
+      CELERY_BROKER_URL: redis://redis:6379/4
+      CELERY_RESULT_BACKEND: redis://redis:6379/4
+    volumes:
+      - lab_static:/app/staticfiles
+    depends_on:
+      postgres_lab:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  lab_gateway_worker:
+    build:
+      context: ./lab_gateway
+      dockerfile: Dockerfile
+    command: celery -A Lab_Gateway worker -l info
+    environment:
+      DJANGO_SETTINGS_MODULE: ${LAB_SETTINGS_MODULE:-Lab_Gateway.settings}
+      DB_HOST: postgres_lab
+      DB_PORT: "5432"
+      LAB_DB_NAME: ${LAB_DB_NAME:-lab_gateway_db}
+      LAB_DB_USER: ${LAB_DB_USER:-lab_user}
+      LAB_DB_PASSWORD: ${LAB_DB_PASSWORD:-lab_dev_pass}
+      REDIS_URL: redis://redis:6379/3
+      CELERY_BROKER_URL: redis://redis:6379/4
+      CELERY_RESULT_BACKEND: redis://redis:6379/4
+    depends_on:
+      postgres_lab:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${NGINX_PORT:-80}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - medslot_static:/var/www/medslot/static:ro
+      - medslot_media:/var/www/medslot/media:ro
+      - lab_static:/var/www/lab/static:ro
+    depends_on:
+      - medslot_api
+      - lab_gateway_api
+
+volumes:
+  pg_medslot_data:
+  pg_lab_data:
+  redis_data:
+  medslot_static:
+  medslot_media:
+  lab_static:
