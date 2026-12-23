@@ -1,5 +1,5 @@
-from rest_framework.views import exception_handler
 from middleware import request_id_ctx
+from rest_framework.views import exception_handler
 
 
 def api_exception_handler(exc, context):

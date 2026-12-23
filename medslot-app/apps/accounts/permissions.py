@@ -1,4 +1,4 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
 class BookingObjectPermission(BasePermission):
@@ -22,5 +22,8 @@ class LabResultPermission(BasePermission):
         if user.role == "LabAdmin" or user.is_superuser:
             return True
         if request.method in SAFE_METHODS:
-            return obj.order.booking.patient_id == user.id or obj.order.booking.doctor_id == user.id
+            return (
+                obj.order.booking.patient_id == user.id
+                or obj.order.booking.doctor_id == user.id
+            )
         return user.role == "Doctor" and obj.order.booking.doctor_id == user.id

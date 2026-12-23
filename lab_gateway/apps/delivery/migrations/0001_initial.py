@@ -4,36 +4,71 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='DeadLetterEvent',
+            name="DeadLetterEvent",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('event_id', models.CharField(max_length=128, unique=True)),
-                ('target_url', models.URLField()),
-                ('payload', models.JSONField()),
-                ('headers', models.JSONField(default=dict)),
-                ('last_error', models.TextField()),
-                ('attempts', models.PositiveIntegerField(default=0)),
-                ('status', models.CharField(choices=[('PENDING', 'Pending'), ('REPLAYED', 'Replayed')], default='PENDING', max_length=16)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('replayed_at', models.DateTimeField(blank=True, null=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("event_id", models.CharField(max_length=128, unique=True)),
+                ("target_url", models.URLField()),
+                ("payload", models.JSONField()),
+                ("headers", models.JSONField(default=dict)),
+                ("last_error", models.TextField()),
+                ("attempts", models.PositiveIntegerField(default=0)),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[("PENDING", "Pending"), ("REPLAYED", "Replayed")],
+                        default="PENDING",
+                        max_length=16,
+                    ),
+                ),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+                ("replayed_at", models.DateTimeField(blank=True, null=True)),
             ],
         ),
         migrations.CreateModel(
-            name='FaultConfig',
+            name="FaultConfig",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('active', models.BooleanField(default=True)),
-                ('mode', models.CharField(choices=[('ok', 'OK'), ('500', 'HTTP 500'), ('503', 'HTTP 503'), ('timeout', 'Timeout'), ('duplicate', 'Duplicate event_id'), ('bad_signature', 'Invalid HMAC signature')], default='ok', max_length=20)),
-                ('delay_seconds', models.FloatField(default=0.0)),
-                ('updated_at', models.DateTimeField(auto_now=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("active", models.BooleanField(default=True)),
+                (
+                    "mode",
+                    models.CharField(
+                        choices=[
+                            ("ok", "OK"),
+                            ("500", "HTTP 500"),
+                            ("503", "HTTP 503"),
+                            ("timeout", "Timeout"),
+                            ("duplicate", "Duplicate event_id"),
+                            ("bad_signature", "Invalid HMAC signature"),
+                        ],
+                        default="ok",
+                        max_length=20,
+                    ),
+                ),
+                ("delay_seconds", models.FloatField(default=0.0)),
+                ("updated_at", models.DateTimeField(auto_now=True)),
             ],
         ),
     ]

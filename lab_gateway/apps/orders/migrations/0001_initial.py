@@ -4,22 +4,28 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='LabOrder',
+            name="LabOrder",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('external_id', models.CharField(max_length=64, unique=True)),
-                ('patient_ref', models.CharField(blank=True, max_length=64)),
-                ('procedure_code', models.CharField(blank=True, max_length=32)),
-                ('status', models.CharField(default='RECEIVED', max_length=24)),
-                ('created_at', models.DateTimeField(auto_now_add=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("external_id", models.CharField(max_length=64, unique=True)),
+                ("patient_ref", models.CharField(blank=True, max_length=64)),
+                ("procedure_code", models.CharField(blank=True, max_length=32)),
+                ("status", models.CharField(default="RECEIVED", max_length=24)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
             ],
         ),
     ]

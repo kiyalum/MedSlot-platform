@@ -3,21 +3,30 @@ import hmac
 import json
 import random
 import time
+
 import requests
+from apps.delivery.models import DeadLetterEvent, FaultConfig
 from celery import shared_task
 from django.conf import settings
 from django.utils import timezone
-from apps.delivery.models import DeadLetterEvent, FaultConfig
 
 
 def sign_payload(raw_body: bytes, secret: str) -> tuple[str, str]:
     ts = str(int(time.time()))
-    sig = hmac.new(secret.encode("utf-8"), f"{ts}.".encode("utf-8") + raw_body, hashlib.sha256).hexdigest()
+    sig = hmac.new(
+        secret.encode("utf-8"), f"{ts}.".encode() + raw_body, hashlib.sha256
+    ).hexdigest()
     return ts, f"sha256={sig}"
 
 
 @shared_task(bind=True, max_retries=5, acks_late=True)
-def deliver_lab_webhook(self, event_id: str, payload: dict, correlation_id: str = "", force_dlq_id: int | None = None):
+def deliver_lab_webhook(
+    self,
+    event_id: str,
+    payload: dict,
+    correlation_id: str = "",
+    force_dlq_id: int | None = None,
+):
     fault = FaultConfig.objects.filter(active=True).order_by("-updated_at").first()
     mode = fault.mode if fault else "ok"
 
@@ -46,7 +55,9 @@ def deliver_lab_webhook(self, event_id: str, payload: dict, correlation_id: str 
         if mode in ("500", "503"):
             raise requests.HTTPError(f"Simulated {mode} from lab gateway")
 
-        resp = requests.post(target_url, data=raw_body, headers=headers, timeout=timeout)
+        resp = requests.post(
+            target_url, data=raw_body, headers=headers, timeout=timeout
+        )
         if resp.status_code >= 500:
             resp.raise_for_status()
 
@@ -71,5 +82,5 @@ def deliver_lab_webhook(self, event_id: str, payload: dict, correlation_id: str 
             )
             return {"status": "dlq", "error": str(exc)}
 
-        countdown = min((2 ** self.request.retries) + random.uniform(0.1, 1.0), 60.0)
+        countdown = min((2**self.request.retries) + random.uniform(0.1, 1.0), 60.0)
         raise self.retry(exc=exc, countdown=countdown)

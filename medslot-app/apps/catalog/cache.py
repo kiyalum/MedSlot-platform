@@ -23,7 +23,9 @@ def bump_slots_version(procedure_id: int, date_str: str) -> None:
 
 def get_cached_slots(procedure_id: int, date_str: str, lang: str, loader_fn):
     ver = get_slots_version(procedure_id, date_str)
-    key = SLOTS_DATA_KEY.format(ver=ver, procedure_id=procedure_id, date_str=date_str, lang=lang)
+    key = SLOTS_DATA_KEY.format(
+        ver=ver, procedure_id=procedure_id, date_str=date_str, lang=lang
+    )
     data = cache.get(key)
     if data is None:
         data = loader_fn()

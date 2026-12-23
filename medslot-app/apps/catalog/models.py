@@ -15,7 +15,9 @@ class Procedure(models.Model):
 
 
 class TimeSlot(models.Model):
-    procedure = models.ForeignKey(Procedure, on_delete=models.CASCADE, related_name="slots")
+    procedure = models.ForeignKey(
+        Procedure, on_delete=models.CASCADE, related_name="slots"
+    )
     doctor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

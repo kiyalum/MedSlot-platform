@@ -1,7 +1,7 @@
+from apps.catalog.models import Procedure, TimeSlot
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from apps.catalog.models import Procedure, TimeSlot
 
 
 class Booking(models.Model):
@@ -21,8 +21,12 @@ class Booking(models.Model):
         related_name="doctor_bookings",
     )
     procedure = models.ForeignKey(Procedure, on_delete=models.PROTECT)
-    slot = models.OneToOneField(TimeSlot, on_delete=models.PROTECT, related_name="booking")
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    slot = models.OneToOneField(
+        TimeSlot, on_delete=models.PROTECT, related_name="booking"
+    )
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -33,9 +37,13 @@ class Order(models.Model):
         COMPLETED = "COMPLETED", _("Completed")
         FAILED = "FAILED", _("Failed")
 
-    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name="order")
+    booking = models.OneToOneField(
+        Booking, on_delete=models.CASCADE, related_name="order"
+    )
     external_id = models.CharField(max_length=64, unique=True)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.CREATED)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.CREATED
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
 
@@ -46,7 +54,9 @@ class LabResult(models.Model):
         REVIEWED = "REVIEWED", _("Reviewed")
 
     order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="result")
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.PENDING
+    )
     summary = models.TextField(blank=True)
     raw_payload = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)

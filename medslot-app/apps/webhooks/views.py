@@ -2,14 +2,15 @@ import hashlib
 import hmac
 import json
 import time
+
+from apps.bookings.models import AuditLog, LabResult, Order
+from apps.webhooks.models import WebhookEvent
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from apps.bookings.models import AuditLog, LabResult, Order
-from apps.webhooks.models import WebhookEvent
 
 
 class IdempotentWebhookView(APIView):
@@ -17,7 +18,9 @@ class IdempotentWebhookView(APIView):
     permission_classes = [AllowAny]
     max_skew_seconds = 300
 
-    def _verify_signature(self, raw_body: bytes, signature_header: str, timestamp_header: str) -> tuple[bool, str]:
+    def _verify_signature(
+        self, raw_body: bytes, signature_header: str, timestamp_header: str
+    ) -> tuple[bool, str]:
         if not timestamp_header or not signature_header:
             return False, "missing_headers"
         try:
@@ -28,7 +31,7 @@ class IdempotentWebhookView(APIView):
         if abs(time.time() - ts) > self.max_skew_seconds:
             return False, "expired_timestamp"
 
-        signed_payload = f"{ts}.".encode("utf-8") + raw_body
+        signed_payload = f"{ts}.".encode() + raw_body
         expected = hmac.new(
             settings.WEBHOOK_HMAC_SECRET.encode("utf-8"),
             signed_payload,
@@ -47,14 +50,20 @@ class IdempotentWebhookView(APIView):
         ok, reason = self._verify_signature(raw_body, sig, ts)
         if not ok:
             return Response(
-                {"detail": f"Webhook rejected: {reason}", "correlation_id": getattr(request, "request_id", "")},
+                {
+                    "detail": f"Webhook rejected: {reason}",
+                    "correlation_id": getattr(request, "request_id", ""),
+                },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
         payload = json.loads(raw_body.decode("utf-8"))
         event_id = request.headers.get("Idempotency-Key") or payload.get("event_id")
         if not event_id:
-            return Response({"detail": "event_id or Idempotency-Key required"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {"detail": "event_id or Idempotency-Key required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         try:
             with transaction.atomic():
@@ -62,7 +71,9 @@ class IdempotentWebhookView(APIView):
                     event_id=event_id,
                     payload_hash=hashlib.sha256(raw_body).hexdigest(),
                 )
-                order = Order.objects.select_for_update().get(external_id=payload["order_external_id"])
+                order = Order.objects.select_for_update().get(
+                    external_id=payload["order_external_id"]
+                )
                 result, created = LabResult.objects.get_or_create(
                     order=order,
                     defaults={
@@ -75,7 +86,9 @@ class IdempotentWebhookView(APIView):
                     result.status = payload.get("status", result.status)
                     result.summary = payload.get("summary", result.summary)
                     result.raw_payload = payload
-                    result.save(update_fields=["status", "summary", "raw_payload", "updated_at"])
+                    result.save(
+                        update_fields=["status", "summary", "raw_payload", "updated_at"]
+                    )
 
                 order.status = "COMPLETED"
                 order.save(update_fields=["status"])
