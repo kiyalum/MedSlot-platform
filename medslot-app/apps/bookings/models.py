@@ -1,7 +1,8 @@
-from apps.catalog.models import Procedure, TimeSlot
 from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
+from apps.catalog.models import Procedure, TimeSlot
 
 
 class Booking(models.Model):

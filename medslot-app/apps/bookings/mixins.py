@@ -1,5 +1,6 @@
-from apps.bookings.models import AuditLog
 from django.core.exceptions import PermissionDenied
+
+from apps.bookings.models import AuditLog
 
 
 class BaseScopedQuerysetMixin:
