@@ -30,4 +30,4 @@ class TimeSlot(models.Model):
 
     class Meta:
         unique_together = ("doctor", "start_at")
-        ordering = ["start_at"]
+        ordering = ("start_at",)

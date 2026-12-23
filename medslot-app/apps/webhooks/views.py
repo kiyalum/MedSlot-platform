@@ -4,18 +4,18 @@ import json
 import time
 
 from apps.bookings.models import AuditLog, LabResult, Order
-from apps.webhooks.models import WebhookEvent
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .models import WebhookEvent
 
 
 class IdempotentWebhookView(APIView):
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    authentication_classes = ()
+    permission_classes = (AllowAny,)
     max_skew_seconds = 300
 
     def _verify_signature(
