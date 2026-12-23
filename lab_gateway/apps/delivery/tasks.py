@@ -67,7 +67,7 @@ def deliver_lab_webhook(
             )
         return {"status": "delivered", "code": resp.status_code}
 
-    except Exception as exc:
+    except Exception as exc: # noqa: BLE001
         if self.request.retries >= self.max_retries:
             DeadLetterEvent.objects.update_or_create(
                 event_id=event_id,
