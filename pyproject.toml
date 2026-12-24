@@ -1,0 +1,6 @@
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "MedSlot", "Lab_Gateway"]
+
+[tool.ruff.lint.per-file-ignores]
+"medslot-app/**" = ["N999"]
+"**/migrations/*.py" = ["RUF012"]
