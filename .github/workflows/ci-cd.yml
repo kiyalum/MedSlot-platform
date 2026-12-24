@@ -94,7 +94,10 @@ jobs:
           MEDSLOT_DB_PASSWORD: medslot_dev_pass
           REDIS_URL: redis://localhost:6379/0
           WEBHOOK_HMAC_SECRET: ci-hmac-secret
-        run: pytest --create-db --cov=apps --cov-fail-under=70 -v
+        run: |
+            git status --short || true
+            pytest --collect-only -q || true
+            pytest --create-db --cov=apps --cov-fail-under=70 -v
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -184,7 +187,10 @@ jobs:
           REDIS_URL: redis://localhost:6379/0
           WEBHOOK_HMAC_SECRET: ci-hmac-secret
           SERVICE_JWT_TOKEN: ci-service-jwt
-        run: pytest --create-db --cov=apps --cov-fail-under=70 -v
+        run: |
+          git status --short || true
+          pytest --collect-only -q || true
+          pytest --create-db --cov=apps --cov-fail-under=70 -v
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
