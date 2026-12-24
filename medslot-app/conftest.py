@@ -1,12 +1,12 @@
 import hashlib
 import hmac
 import uuid
-import pytest
 from datetime import timedelta
 
+import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
-from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
 from apps.bookings.models import Booking, Order
@@ -56,7 +56,7 @@ def webhook_secret(settings):
 def sign_webhook_body(raw_body: bytes, secret: str, ts: int) -> str:
     digest = hmac.new(
         secret.encode("utf-8"),
-        f"{ts}.".encode("utf-8") + raw_body,
+        f"{ts}.".encode() + raw_body,
         hashlib.sha256,
     ).hexdigest()
     return f"sha256={digest}"

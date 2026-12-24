@@ -21,7 +21,7 @@ def bump_slots_version(procedure_id: int, date_str: str) -> None:
         return
     try:
         new_ver = cache.incr(key)
-    except Exception:
+    except (ValueError, TypeError):
         new_ver = None
 
     if new_ver is None or int(new_ver) <= int(current):

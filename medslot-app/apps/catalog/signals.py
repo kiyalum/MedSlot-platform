@@ -84,6 +84,10 @@ def booking_post_save(sender, instance: Booking, **kwargs):
 def booking_post_delete(sender, instance: Booking, **kwargs):
     slot = getattr(instance, "slot", None)
     if slot is None:
-        slot = TimeSlot.objects.filter(pk=instance.slot_id).only("procedure_id", "start_at").first()
+        slot = (
+            TimeSlot.objects.filter(pk=instance.slot_id)
+            .only("procedure_id", "start_at")
+            .first()
+        )
     if slot is not None:
         _schedule_bump(_slot_cache_targets(slot))

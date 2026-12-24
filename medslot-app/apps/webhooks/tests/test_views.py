@@ -19,7 +19,7 @@ def _sign(
     ts_int = int(time.time()) if ts is None else ts
     sig = hmac.new(
         secret.encode("utf-8"),
-        f"{ts_int}.".encode("utf-8") + raw_body,
+        f"{ts_int}.".encode() + raw_body,
         hashlib.sha256,
     ).hexdigest()
     return str(ts_int), f"sha256={sig}"
@@ -44,7 +44,9 @@ class TestIdempotentWebhookView:
         factory = APIRequestFactory()
         view = IdempotentWebhookView.as_view()
 
-        req = factory.post("/webhooks/lab/", data=b"{}", content_type="application/json")
+        req = factory.post(
+            "/webhooks/lab/", data=b"{}", content_type="application/json"
+        )
         resp = view(req)
         assert resp.status_code == 401
         assert "missing_headers" in resp.data["detail"]
@@ -126,9 +128,7 @@ class TestIdempotentWebhookView:
         )
         assert view(req_404).status_code == 404
 
-    def test_processes_webhook_creates_result_and_ignores_duplicate(
-        self, sample_order
-    ):
+    def test_processes_webhook_creates_result_and_ignores_duplicate(self, sample_order):
         factory = APIRequestFactory()
         view = IdempotentWebhookView.as_view()
         body = {
@@ -177,4 +177,6 @@ class TestIdempotentWebhookView:
         assert resp2.status_code == 200
         assert resp2.data["status"] == "duplicate_ignored"
         assert LabResult.objects.get(order=sample_order).summary == "All normal"
-        assert AuditLog.objects.filter(action="webhook.lab_result_processed").count() == 1
+        assert (
+            AuditLog.objects.filter(action="webhook.lab_result_processed").count() == 1
+        )

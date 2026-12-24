@@ -9,7 +9,9 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
 from apps.bookings.models import AuditLog, LabResult, Order
+
 from .models import WebhookEvent
 
 
@@ -54,7 +56,10 @@ class IdempotentWebhookView(APIView):
 
         if not ok:
             return Response(
-                {"detail": f"Webhook rejected: {reason}", "correlation_id": correlation_id},
+                {
+                    "detail": f"Webhook rejected: {reason}",
+                    "correlation_id": correlation_id,
+                },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 

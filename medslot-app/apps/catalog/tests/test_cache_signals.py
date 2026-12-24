@@ -1,8 +1,9 @@
+from datetime import timedelta
+
 import pytest
 from django.core.cache import cache
 from django.db import transaction
 from django.utils import timezone
-from datetime import timedelta
 
 from apps.bookings.models import Booking
 from apps.catalog.cache import get_slots_version
@@ -16,16 +17,18 @@ def test_cache_not_bumped_on_rolled_back_transaction(
     day_str = timezone.localtime(slot_fixture.start_at).strftime("%Y-%m-%d")
     initial_version = get_slots_version(procedure.id, day_str)
 
-    with django_capture_on_commit_callbacks(execute=True) as callbacks:
-        with pytest.raises(RuntimeError):
-            with transaction.atomic():
-                Booking.objects.create(
-                    patient=patient_user,
-                    doctor=slot_fixture.doctor,
-                    procedure=procedure,
-                    slot=slot_fixture,
-                )
-                raise RuntimeError("force rollback")
+    with (
+        django_capture_on_commit_callbacks(execute=True) as callbacks,
+        pytest.raises(RuntimeError),
+        transaction.atomic(),
+    ):
+        Booking.objects.create(
+            patient=patient_user,
+            doctor=slot_fixture.doctor,
+            procedure=procedure,
+            slot=slot_fixture,
+        )
+        raise RuntimeError("force rollback")
 
     assert callbacks == []
     assert get_slots_version(procedure.id, day_str) == initial_version
