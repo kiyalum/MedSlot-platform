@@ -5,10 +5,11 @@ import random
 import time
 
 import requests
-from apps.delivery.models import DeadLetterEvent, FaultConfig
 from celery import shared_task
 from django.conf import settings
 from django.utils import timezone
+
+from apps.delivery.models import DeadLetterEvent, FaultConfig
 
 
 def sign_payload(raw_body: bytes, secret: str) -> tuple[str, str]:
