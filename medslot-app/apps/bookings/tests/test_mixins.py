@@ -38,13 +38,18 @@ def test_scoped_queryset_roles(patient_user, doctor_user, lab_admin_user):
 
     assert _ScopedView(base_qs, anon).get_queryset() == []
     assert _ScopedView(base_qs, lab_admin_user).get_queryset() is base_qs
-    assert _ScopedView(base_qs, doctor_user).get_queryset() == (["b1", "b2"], {"doctor": doctor_user})
+    assert _ScopedView(base_qs, doctor_user).get_queryset() == (
+        ["b1", "b2"],
+        {"doctor": doctor_user},
+    )
     assert _ScopedView(base_qs, patient_user).get_queryset() == (
         ["b1", "b2"],
         {"patient": patient_user},
     )
 
-    bad_user = SimpleNamespace(is_authenticated=True, role="Unknown", is_superuser=False)
+    bad_user = SimpleNamespace(
+        is_authenticated=True, role="Unknown", is_superuser=False
+    )
     with pytest.raises(PermissionDenied):
         _ScopedView(base_qs, bad_user).get_queryset()
 

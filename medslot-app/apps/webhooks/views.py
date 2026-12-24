@@ -50,20 +50,35 @@ class IdempotentWebhookView(APIView):
         sig = request.headers.get("X-Signature-256", "")
         ts = request.headers.get("X-Timestamp", "")
         ok, reason = self._verify_signature(raw_body, sig, ts)
+        correlation_id = getattr(request, "request_id", "") or request.headers.get(
+            "X-Request-ID", ""
+        )
+
         if not ok:
             return Response(
                 {
                     "detail": f"Webhook rejected: {reason}",
-                    "correlation_id": getattr(request, "request_id", ""),
+                    "correlation_id": correlation_id,
                 },
                 status=status.HTTP_401_UNAUTHORIZED,
             )
 
-        payload = json.loads(raw_body.decode("utf-8"))
-        event_id = request.headers.get("Idempotency-Key") or payload.get("event_id")
-        if not event_id:
+        try:
+            payload = json.loads(raw_body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
             return Response(
-                {"detail": "event_id or Idempotency-Key required"},
+                {"detail": "Invalid JSON payload", "correlation_id": correlation_id},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        event_id = request.headers.get("Idempotency-Key") or payload.get("event_id")
+        order_external_id = payload.get("order_external_id")
+        if not event_id or not order_external_id:
+            return Response(
+                {
+                    "detail": "event_id/Idempotency-Key and order_external_id required",
+                    "correlation_id": correlation_id,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -74,7 +89,7 @@ class IdempotentWebhookView(APIView):
                     payload_hash=hashlib.sha256(raw_body).hexdigest(),
                 )
                 order = Order.objects.select_for_update().get(
-                    external_id=payload["order_external_id"]
+                    external_id=order_external_id
                 )
                 result, created = LabResult.objects.get_or_create(
                     order=order,
@@ -92,7 +107,7 @@ class IdempotentWebhookView(APIView):
                         update_fields=["status", "summary", "raw_payload", "updated_at"]
                     )
 
-                order.status = "COMPLETED"
+                order.status = Order.Status.COMPLETED
                 order.save(update_fields=["status"])
 
                 AuditLog.objects.create(
@@ -100,16 +115,21 @@ class IdempotentWebhookView(APIView):
                     action="webhook.lab_result_processed",
                     object_type="LabResult",
                     object_id=str(result.pk),
-                    correlation_id=getattr(request, "request_id", ""),
+                    correlation_id=correlation_id,
                 )
                 event.processed = True
                 event.save(update_fields=["processed"])
+        except Order.DoesNotExist:
+            return Response(
+                {"detail": "Order not found", "correlation_id": correlation_id},
+                status=status.HTTP_404_NOT_FOUND,
+            )
         except IntegrityError:
             return Response(
                 {
                     "status": "duplicate_ignored",
                     "event_id": event_id,
-                    "correlation_id": getattr(request, "request_id", ""),
+                    "correlation_id": correlation_id,
                 },
                 status=status.HTTP_200_OK,
             )
@@ -118,7 +138,7 @@ class IdempotentWebhookView(APIView):
             {
                 "status": "accepted",
                 "event_id": event_id,
-                "correlation_id": getattr(request, "request_id", ""),
+                "correlation_id": correlation_id,
             },
             status=status.HTTP_202_ACCEPTED,
         )

@@ -15,10 +15,17 @@ def get_slots_version(procedure_id: int, date_str: str) -> int:
 
 def bump_slots_version(procedure_id: int, date_str: str) -> None:
     key = SLOTS_VER_KEY.format(procedure_id=procedure_id, date_str=date_str)
-    try:
-        cache.incr(key)
-    except ValueError:
+    current = cache.get(key)
+    if current is None:
         cache.set(key, 2, timeout=None)
+        return
+    try:
+        new_ver = cache.incr(key)
+    except (ValueError, TypeError):
+        new_ver = None
+
+    if new_ver is None or int(new_ver) <= int(current):
+        cache.set(key, int(current) + 1, timeout=None)
 
 
 def get_cached_slots(procedure_id: int, date_str: str, lang: str, loader_fn):
