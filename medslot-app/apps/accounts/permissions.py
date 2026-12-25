@@ -4,7 +4,7 @@ from rest_framework.permissions import SAFE_METHODS, BasePermission
 class BookingObjectPermission(BasePermission):
     def has_object_permission(self, request, view, obj):
         user = getattr(request, "user", None)
-        if not user or not getattr(user, "is_authenticated", False):
+        if not user or getattr(user, "is_authenticated", False) is False:
             return False
 
         if getattr(user, "role", None) == "LabAdmin" or getattr(user, "is_superuser", False):
