@@ -14,9 +14,9 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+import sentry_sdk
 from celery.schedules import crontab
 from dotenv import load_dotenv
-import sentry_sdk
 from sentry_sdk.integrations.celery import CeleryIntegration
 from sentry_sdk.integrations.django import DjangoIntegration
 
