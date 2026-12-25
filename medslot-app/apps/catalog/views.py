@@ -12,7 +12,7 @@ from apps.catalog.serializers import ProcedureSerializer, TimeSlotSerializer
 class ProcedureViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Procedure.objects.filter(is_active=True)
     serializer_class = ProcedureSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = (IsAuthenticated,)
 
 
 class TimeSlotPermission(BasePermission):
@@ -38,7 +38,7 @@ class TimeSlotPermission(BasePermission):
 class TimeSlotViewSet(viewsets.ModelViewSet):
     queryset = TimeSlot.objects.select_related("procedure", "doctor")
     serializer_class = TimeSlotSerializer
-    permission_classes = [IsAuthenticated, TimeSlotPermission]
+    permission_classes = (IsAuthenticated, TimeSlotPermission)
 
     def perform_create(self, serializer):
         user = self.request.user

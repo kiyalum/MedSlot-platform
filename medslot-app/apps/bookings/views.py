@@ -19,7 +19,7 @@ class BookingViewSet(BaseScopedQuerysetMixin, AuditLogMixin, viewsets.ModelViewS
         "patient", "doctor", "procedure", "slot", "order"
     )
     serializer_class = BookingSerializer
-    permission_classes = [IsAuthenticated, BookingObjectPermission]
+    permission_classes = (IsAuthenticated, BookingObjectPermission)
     audit_action_prefix = "bookings"
 
     @action(detail=True, methods=["post"], url_path="cancel")
@@ -57,5 +57,5 @@ class LabResultViewSet(LabResultScopedQuerysetMixin, AuditLogMixin, viewsets.Mod
         "order", "order__booking", "order__booking__doctor", "order__booking__patient"
     )
     serializer_class = LabResultSerializer
-    permission_classes = [IsAuthenticated, LabResultPermission]
+    permission_classes = (IsAuthenticated, LabResultPermission)
     audit_action_prefix = "lab_results"
