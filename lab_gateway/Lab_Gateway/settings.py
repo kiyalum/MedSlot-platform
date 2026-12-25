@@ -16,6 +16,9 @@ from pathlib import Path
 
 from celery.schedules import crontab
 from dotenv import load_dotenv
+import sentry_sdk
+from sentry_sdk.integrations.celery import CeleryIntegration
+from sentry_sdk.integrations.django import DjangoIntegration
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -233,3 +236,12 @@ MEDSLOT_WEBHOOK_URL = os.getenv(
     "MEDSLOT_WEBHOOK_URL",
     "http://medslot_api:8000/api/v1/webhooks/lab-results/",
 )
+
+SENTRY_DSN = os.getenv("SENTRY_DSN", "lab-sentry-dsn")
+if SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration(), CeleryIntegration()],
+        traces_sample_rate=0.2,
+        environment=os.getenv("SENTRY_ENVIRONMENT", "development"),
+    )
