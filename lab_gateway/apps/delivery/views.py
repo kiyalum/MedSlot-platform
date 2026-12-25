@@ -1,5 +1,5 @@
-from django.db.models import Count
 from django.db import transaction
+from django.db.models import Count
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -21,8 +21,8 @@ class DeadLetterEventViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = DeadLetterEvent.objects.order_by("-created_at")
     serializer_class = DeadLetterEventSerializer
     permission_classes = (IsAdminUser,)
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ["status", "event_id"]
+    filter_backends = (DjangoFilterBackend,)
+    filterset_fields = ("status", "event_id")
 
     @action(detail=False, methods=["get"])
     def stats(self, request):
