@@ -155,7 +155,8 @@ services:
     build:
       context: ./lab_gateway
       dockerfile: Dockerfile
-    command: celery -A Lab_Gateway worker -l info
+    command: celery -A Lab_Gateway worker -l info -Q webhooks,default --concurrency=2 --prefetch-multiplier=1
+    restart: unless-stopped
     env_file:
       - ./lab_gateway/.env
     environment:
@@ -182,7 +183,8 @@ services:
     build:
       context: ./lab_gateway
       dockerfile: Dockerfile
-    command: celery -A Lab_Gateway beat -l info
+    command: celery -A Lab_Gateway beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    restart: unless-stopped
     env_file:
       - ./lab_gateway/.env
     environment:

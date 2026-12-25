@@ -208,14 +208,28 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TASK_SOFT_TIME_LIMIT = 15
+CELERY_TASK_TIME_LIMIT = 30
+CELERY_BROKER_TRANSPORT_OPTIONS = {"visibility_timeout": 300}
+
+CELERY_TASK_DEFAULT_QUEUE = "default"
+CELERY_TASK_ROUTES = {
+    "apps.delivery.tasks.deliver_lab_webhook": {"queue": "webhooks"},
+}
 
 CELERY_BEAT_SCHEDULE = {
-    "cleanup-expired-sessions-daily": {
-        "task": "store.tasks.cleanup_expired_sessions_task",
-        "schedule": crontab(hour=3, minute=0),
-    },
-    "generate-daily-sales-report": {
-        "task": "orders.tasks.generate_daily_sales_report_task",
-        "schedule": crontab(hour=23, minute=30),
+    "dlq-pending-alert": {
+        "task": "apps.delivery.tasks.check_dlq_pending_alert",
+        "schedule": crontab(minute="*/5"),
     },
 }
+
+WEBHOOK_HMAC_SECRET = os.getenv("WEBHOOK_HMAC_SECRET", "dev-hmac-secret")
+SERVICE_JWT_TOKEN = os.getenv("SERVICE_JWT_TOKEN", "dev-service-jwt")
+MEDSLOT_WEBHOOK_URL = os.getenv(
+    "MEDSLOT_WEBHOOK_URL",
+    "http://medslot_api:8000/api/v1/webhooks/lab-results/",
+)

@@ -14,7 +14,7 @@ class TestOrderIntakeView:
 
         monkeypatch.setattr("apps.orders.views.deliver_lab_webhook.delay", fake_delay)
 
-        url = reverse("order-intake")
+        url = reverse("orders:order-intake")
         resp = api_client.post(
             url,
             data={"order_external_id": "EXT-42"},
@@ -40,7 +40,7 @@ class TestOrderIntakeView:
         )
 
         resp = api_client.post(
-            reverse("order-intake"),
+            reverse("orders:order-intake"),
             data={"order_external_id": "EXT-43", "status": "PARTIAL"},
             format="json",
         )
@@ -52,7 +52,7 @@ class TestOrderIntakeView:
 @pytest.mark.django_db
 class TestFaultConfigView:
     def test_create_fault_config_defaults(self, api_client):
-        resp = api_client.post(reverse("fault-config"), data={}, format="json")
+        resp = api_client.post(reverse("orders:fault-config"), data={}, format="json")
 
         assert resp.status_code == 201
         cfg = FaultConfig.objects.get(pk=resp.data["id"])
@@ -62,7 +62,7 @@ class TestFaultConfigView:
 
     def test_create_fault_config_custom(self, api_client):
         resp = api_client.post(
-            reverse("fault-config"),
+            reverse("orders:fault-config"),
             data={"active": False, "mode": "503", "delay_seconds": 1.5},
             format="json",
         )
@@ -99,7 +99,7 @@ class TestDeadLetterReplayView:
             "apps.orders.views.deliver_lab_webhook.delay", fake_delay
         )
 
-        url = reverse("dlq-replay", kwargs={"pk": dlq.pk})
+        url = reverse("orders:dlq-replay", kwargs={"pk": dlq.pk})
         resp = api_client.post(url, HTTP_X_REQUEST_ID="replay-req")
 
         assert resp.status_code == 202
@@ -131,10 +131,10 @@ class TestDeadLetterReplayView:
             "apps.orders.views.deliver_lab_webhook.delay", fake_delay
         )
 
-        resp = api_client.post(reverse("dlq-replay", kwargs={"pk": dlq.pk}))
+        resp = api_client.post(reverse("orders:dlq-replay", kwargs={"pk": dlq.pk}))
         assert resp.status_code == 202
         assert captured["correlation_id"] == "saved-req"
 
     def test_replay_missing_dlq_returns_404(self, api_client):
-        resp = api_client.post(reverse("dlq-replay", kwargs={"pk": 999999}))
+        resp = api_client.post(reverse("orders:dlq-replay", kwargs={"pk": 999999}))
         assert resp.status_code == 404
