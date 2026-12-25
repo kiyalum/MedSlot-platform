@@ -14,7 +14,6 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
-from celery.schedules import crontab
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -224,14 +223,3 @@ CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
-
-CELERY_BEAT_SCHEDULE = {
-    "cleanup-expired-sessions-daily": {
-        "task": "store.tasks.cleanup_expired_sessions_task",
-        "schedule": crontab(hour=3, minute=0),
-    },
-    "generate-daily-sales-report": {
-        "task": "orders.tasks.generate_daily_sales_report_task",
-        "schedule": crontab(hour=23, minute=30),
-    },
-}

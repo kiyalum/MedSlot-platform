@@ -17,7 +17,11 @@ class FaultConfig(models.Model):
 
 
 class DeadLetterEvent(models.Model):
-    STATUSES = (("PENDING", "Pending"), ("REPLAYED", "Replayed"))
+    STATUSES = (
+        ("PENDING", "Pending"),
+        ("REPLAYING", "Replaying"),
+        ("REPLAYED", "Replayed"),
+    )
     event_id = models.CharField(max_length=128, unique=True)
     target_url = models.URLField()
     payload = models.JSONField()

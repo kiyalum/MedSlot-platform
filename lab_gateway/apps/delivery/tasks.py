@@ -1,8 +1,10 @@
 import hashlib
 import hmac
 import json
+import logging
 import random
 import time
+from datetime import timedelta
 
 import requests
 from celery import shared_task
@@ -10,6 +12,25 @@ from django.conf import settings
 from django.utils import timezone
 
 from apps.delivery.models import DeadLetterEvent, FaultConfig
+
+logger = logging.getLogger(__name__)
+
+
+@shared_task
+def check_dlq_pending_alert(stale_minutes: int = 15):
+    threshold = timezone.now() - timedelta(minutes=stale_minutes)
+    pending_qs = DeadLetterEvent.objects.filter(status="PENDING")
+    total_pending = pending_qs.count()
+    stale_pending = pending_qs.filter(created_at__lt=threshold).count()
+
+    if total_pending > 0:
+        logger.warning(
+            "DLQ alert: pending=%s stale_gt_%sm=%s",
+            total_pending,
+            stale_minutes,
+            stale_pending,
+        )
+    return {"pending": total_pending, "stale": stale_pending}
 
 
 def sign_payload(raw_body: bytes, secret: str) -> tuple[str, str]:
@@ -20,14 +41,10 @@ def sign_payload(raw_body: bytes, secret: str) -> tuple[str, str]:
     return ts, f"sha256={sig}"
 
 
-@shared_task(bind=True, max_retries=5, acks_late=True)
-def deliver_lab_webhook(
-    self,
-    event_id: str,
-    payload: dict,
-    correlation_id: str = "",
-    force_dlq_id: int | None = None,
-):
+@shared_task(bind=True, max_retries=5, acks_late=True,
+             soft_time_limit=15, time_limit=30)
+def deliver_lab_webhook(self, event_id: str, payload: dict,
+                        correlation_id: str = "", force_dlq_id: int | None = None):
     fault = FaultConfig.objects.filter(active=True).order_by("-updated_at").first()
     mode = fault.mode if fault else "ok"
 
@@ -52,7 +69,8 @@ def deliver_lab_webhook(
 
     try:
         if mode == "timeout":
-            time.sleep(max(fault.delay_seconds if fault else 3.0, 3.0))
+            capped_delay = min(max(float(fault.delay_seconds or 0.0), 0.5), 2.5)
+            time.sleep(capped_delay)
         if mode in ("500", "503"):
             raise requests.HTTPError(f"Simulated {mode} from lab gateway")
 
@@ -66,9 +84,13 @@ def deliver_lab_webhook(
             DeadLetterEvent.objects.filter(pk=force_dlq_id).update(
                 status="REPLAYED", replayed_at=timezone.now()
             )
+        else:
+            DeadLetterEvent.objects.filter(event_id=event_id, status="PENDING").update(
+                status="REPLAYED", replayed_at=timezone.now()
+            )
         return {"status": "delivered", "code": resp.status_code}
 
-    except Exception as exc: # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
         if self.request.retries >= self.max_retries:
             DeadLetterEvent.objects.update_or_create(
                 event_id=event_id,
