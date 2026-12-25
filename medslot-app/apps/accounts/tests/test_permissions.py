@@ -18,7 +18,9 @@ class TestBookingObjectPermission:
             perm.has_object_permission(_req(lab_admin_user, "DELETE"), None, obj)
             is True
         )
-        superuser = SimpleNamespace(id=999, role="Patient", is_superuser=True)
+        superuser = SimpleNamespace(
+            id=999, role="Patient", is_superuser=True, is_authenticated=True
+        )
         assert perm.has_object_permission(_req(superuser, "POST"), None, obj) is True
 
     def test_patient_and_doctor_safe_methods_only(self, patient_user, doctor_user):

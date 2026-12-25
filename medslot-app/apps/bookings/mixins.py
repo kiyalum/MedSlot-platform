@@ -4,6 +4,9 @@ from apps.bookings.models import AuditLog
 
 
 class BaseScopedQuerysetMixin:
+    doctor_lookup = "doctor"
+    patient_lookup = "patient"
+
     def get_queryset(self):
         qs = super().get_queryset()
         user = self.request.user
@@ -12,10 +15,15 @@ class BaseScopedQuerysetMixin:
         if user.role == "LabAdmin" or user.is_superuser:
             return qs
         if user.role == "Doctor":
-            return qs.filter(doctor=user)
+            return qs.filter(**{self.doctor_lookup: user})
         if user.role == "Patient":
-            return qs.filter(patient=user)
+            return qs.filter(**{self.patient_lookup: user})
         raise PermissionDenied("Unsupported role.")
+
+
+class LabResultScopedQuerysetMixin(BaseScopedQuerysetMixin):
+    doctor_lookup = "order__booking__doctor"
+    patient_lookup = "order__booking__patient"
 
 
 class AuditLogMixin:
@@ -37,3 +45,15 @@ class AuditLogMixin:
     def perform_update(self, serializer):
         instance = serializer.save()
         self._write_audit(instance, "update")
+
+    def perform_destroy(self, instance):
+        object_id = str(instance.pk)
+        object_type = instance.__class__.__name__
+        instance.delete()
+        AuditLog.objects.create(
+            actor=self.request.user if self.request.user.is_authenticated else None,
+            action=f"{self.audit_action_prefix}.delete",
+            object_type=object_type,
+            object_id=object_id,
+            correlation_id=getattr(self.request, "request_id", ""),
+        )
