@@ -230,7 +230,7 @@ CELERY_BEAT_SCHEDULER = "django_celery_beat.schedulers:DatabaseScheduler"
 WEBHOOK_HMAC_SECRET = os.getenv("WEBHOOK_HMAC_SECRET", "dev-hmac-secret")
 SERVICE_JWT_TOKEN = os.getenv("SERVICE_JWT_TOKEN", "dev-service-jwt")
 
-SENTRY_DSN = os.getenv("SENTRY_DSN", "medslot-sentry-dsn")
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")
 if SENTRY_DSN:
     sentry_sdk.init(
         dsn=SENTRY_DSN,
