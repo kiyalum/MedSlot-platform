@@ -63,10 +63,12 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "Lab_Gateway.middleware.RequestIDMiddleware",
 ]
 
 ROOT_URLCONF = "Lab_Gateway.urls"
@@ -81,6 +83,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "Lab_Gateway.context_processors.trace_and_ui_context"
             ],
         },
     },
@@ -223,8 +226,11 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "BookStore REST API",
-    "DESCRIPTION": "REST API for Books, Categories, Cart, and Orders",
+    "TITLE": "Lab Gateway API",
+    "DESCRIPTION": (
+        "REST API for lab orders, webhook delivery, fault injection, "
+        "dead-letter queue management, and event replay"
+    ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }

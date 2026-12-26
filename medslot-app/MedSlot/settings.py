@@ -66,6 +66,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -85,6 +86,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "MedSlot.context_processors.trace_and_ui_context"
             ],
         },
     },
@@ -135,7 +137,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "uk"
+LANGUAGES = [("uk", "Українська"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 TIME_ZONE = "UTC"
 
@@ -149,6 +153,8 @@ USE_TZ = True
 
 STATIC_URL = "/static/medslot/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+_medslot_static_dir = BASE_DIR / "static"
+STATICFILES_DIRS = [_medslot_static_dir] if _medslot_static_dir.exists() else []
 
 
 # Email
@@ -225,8 +231,11 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "BookStore REST API",
-    "DESCRIPTION": "REST API for Books, Categories, Cart, and Orders",
+    "TITLE": "MedSlot API",
+    "DESCRIPTION": (
+        "REST API for medical procedures, time slots, bookings, "
+        "lab orders, results, audit logs, and webhook ingestion"
+    ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
@@ -243,7 +252,7 @@ CACHES = {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
             "IGNORE_EXCEPTIONS": True,
         },
-        "KEY_PREFIX": "bookstore",
+        "KEY_PREFIX": "medslot",
     }
 }
 
