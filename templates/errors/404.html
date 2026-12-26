@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Сторінку не знайдено (404)" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm status-card border-warning">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="badge bg-warning text-dark fs-6">404 NOT FOUND</span>
+                    <i class="bi bi-compass fs-2 text-warning"></i>
+                </div>
+
+                <h1 class="h4 fw-semibold mb-2">{% trans "Запитаний ресурс не знайдено" %}</h1>
+                <p class="text-muted mb-3">
+                    {% trans "Перевірте адресу або префікс сервісу (наприклад, /api/v1/... чи /api/lab/...)." %}
+                </p>
+
+                {% if request_path %}
+                <p class="small text-muted mb-3">
+                    {% trans "Шлях:" %} <code class="mono-id">{{ request_path }}</code>
+                </p>
+                {% endif %}
+
+                {% if correlation_id or request_id %}
+                <div class="bg-light border rounded p-3 mb-4">
+                    <div class="small text-muted mb-1">Correlation-ID / Request-ID</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <code class="mono-id">{{ correlation_id|default:request_id }}</code>
+                        <button type="button" class="btn btn-outline-secondary btn-sm js-copy-id"
+                                data-copy-value="{{ correlation_id|default:request_id }}">
+                            <i class="bi bi-clipboard me-1"></i>{% trans "Копіювати" %}
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/api/v1/catalog/" class="btn btn-primary">{% trans "На головну" %}</a>
+                    <a href="/api/docs/" class="btn btn-outline-secondary">Swagger</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
