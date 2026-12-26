@@ -17,6 +17,16 @@ JWT = os.getenv("SERVICE_JWT_TOKEN", "dev-service-jwt")
 ORDER_EXT_ID = os.getenv("SMOKE_ORDER_EXTERNAL_ID", "ORD-SMOKE-001")
 
 
+def _decode_body(raw_bytes: bytes):
+    text = raw_bytes.decode("utf-8", errors="replace").strip()
+    if not text:
+        return {}
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return {"raw": text[:500]}
+
+
 def post_signed(payload: dict, event_id: str, secret: str, ts_offset: int = 0):
     raw_body = json.dumps(payload, sort_keys=True).encode("utf-8")
     ts = str(int(time.time()) + ts_offset)
@@ -40,9 +50,9 @@ def post_signed(payload: dict, event_id: str, secret: str, ts_offset: int = 0):
     )
     try:
         with urllib.request.urlopen(req, timeout=5) as resp:
-            return resp.status, json.loads(resp.read().decode("utf-8"))
+            return resp.status, _decode_body(resp.read())
     except urllib.error.HTTPError as e:
-        return e.code, json.loads(e.read().decode("utf-8"))
+        return e.code, _decode_body(e.read())
 
 
 def main():
