@@ -52,7 +52,9 @@ class BookingViewSet(BaseScopedQuerysetMixin, AuditLogMixin, viewsets.ModelViewS
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-class LabResultViewSet(LabResultScopedQuerysetMixin, AuditLogMixin, viewsets.ModelViewSet):
+class LabResultViewSet(
+    LabResultScopedQuerysetMixin, AuditLogMixin, viewsets.ModelViewSet
+):
     queryset = LabResult.objects.select_related(
         "order", "order__booking", "order__booking__doctor", "order__booking__patient"
     )

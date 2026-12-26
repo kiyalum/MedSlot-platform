@@ -6,11 +6,20 @@ from apps.delivery.models import DeadLetterEvent, FaultConfig
 
 @pytest.mark.django_db
 class TestOrderIntakeView:
-    def test_intake_queues_webhook_with_correlation_header(self, api_client, monkeypatch):
+    def test_intake_queues_webhook_with_correlation_header(
+        self, api_client, monkeypatch
+    ):
         calls = []
 
         def fake_delay(*args, **kwargs):
-            calls.append((args[0],args[1], kwargs.get("correlation_id", ""),kwargs.get("force_dlq_id")))
+            calls.append(
+                (
+                    args[0],
+                    args[1],
+                    kwargs.get("correlation_id", ""),
+                    kwargs.get("force_dlq_id"),
+                )
+            )
 
         monkeypatch.setattr("apps.orders.views.deliver_lab_webhook.delay", fake_delay)
 
@@ -95,9 +104,7 @@ class TestDeadLetterReplayView:
                 )
             )
 
-        monkeypatch.setattr(
-            "apps.orders.views.deliver_lab_webhook.delay", fake_delay
-        )
+        monkeypatch.setattr("apps.orders.views.deliver_lab_webhook.delay", fake_delay)
 
         url = reverse("orders:dlq-replay", kwargs={"pk": dlq.pk})
         resp = api_client.post(url, HTTP_X_REQUEST_ID="replay-req")
@@ -127,9 +134,7 @@ class TestDeadLetterReplayView:
         def fake_delay(*_args, **kwargs):
             captured["correlation_id"] = kwargs.get("correlation_id", "")
 
-        monkeypatch.setattr(
-            "apps.orders.views.deliver_lab_webhook.delay", fake_delay
-        )
+        monkeypatch.setattr("apps.orders.views.deliver_lab_webhook.delay", fake_delay)
 
         resp = api_client.post(reverse("orders:dlq-replay", kwargs={"pk": dlq.pk}))
         assert resp.status_code == 202

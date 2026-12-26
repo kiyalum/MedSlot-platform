@@ -46,7 +46,5 @@ class DeadLetterEventAdmin(admin.ModelAdmin):
             )
             count += 1
         self.message_user(
-            request,
-            f"Queued {count} DLQ event(s) for replay.",
-            level=messages.SUCCESS
+            request, f"Queued {count} DLQ event(s) for replay.", level=messages.SUCCESS
         )

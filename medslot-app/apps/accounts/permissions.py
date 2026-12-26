@@ -7,7 +7,9 @@ class BookingObjectPermission(BasePermission):
         if not user or getattr(user, "is_authenticated", False) is False:
             return False
 
-        if getattr(user, "role", None) == "LabAdmin" or getattr(user, "is_superuser", False):
+        if getattr(user, "role", None) == "LabAdmin" or getattr(
+            user, "is_superuser", False
+        ):
             return True
 
         if request.method in SAFE_METHODS:

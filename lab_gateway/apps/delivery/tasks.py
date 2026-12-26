@@ -41,15 +41,24 @@ def sign_payload(raw_body: bytes, secret: str) -> tuple[str, str]:
     return ts, f"sha256={sig}"
 
 
-@shared_task(bind=True, max_retries=5, acks_late=True,
-             soft_time_limit=15, time_limit=30)
-def deliver_lab_webhook(self, event_id: str, payload: dict,
-                        correlation_id: str = "", force_dlq_id: int | None = None):
+@shared_task(
+    bind=True, max_retries=5, acks_late=True, soft_time_limit=15, time_limit=30
+)
+def deliver_lab_webhook(
+    self,
+    event_id: str,
+    payload: dict,
+    correlation_id: str = "",
+    force_dlq_id: int | None = None,
+):
     fault = FaultConfig.objects.filter(active=True).order_by("-updated_at").first()
     mode = fault.mode if fault else "ok"
 
     body_dict = dict(payload)
     body_dict["event_id"] = payload["event_id"] if mode == "duplicate" else event_id
+    order_ext_id = str(body_dict.get("order_external_id", ""))
+    attempt = self.request.retries + 1
+
     raw_body = json.dumps(body_dict, sort_keys=True).encode("utf-8")
 
     secret = "wrong-secret" if mode == "bad_signature" else settings.WEBHOOK_HMAC_SECRET
@@ -88,22 +97,63 @@ def deliver_lab_webhook(self, event_id: str, payload: dict,
             DeadLetterEvent.objects.filter(event_id=event_id, status="PENDING").update(
                 status="REPLAYED", replayed_at=timezone.now()
             )
+
+        logger.info(
+            "webhook_delivered",
+            extra={
+                "request_id": correlation_id,
+                "event_id": event_id,
+                "order_external_id": order_ext_id,
+                "attempt": attempt,
+                "mode": mode,
+                "status_code": resp.status_code,
+            },
+        )
         return {"status": "delivered", "code": resp.status_code}
 
     except Exception as exc:  # noqa: BLE001
+        status_code = getattr(getattr(exc, "response", None), "status_code", None)
+
         if self.request.retries >= self.max_retries:
-            DeadLetterEvent.objects.update_or_create(
+            dlq_obj, _ = DeadLetterEvent.objects.update_or_create(
                 event_id=event_id,
                 defaults={
                     "target_url": target_url,
                     "payload": body_dict,
-                    "headers": {"X-Request-ID": correlation_id},
+                    "headers": {
+                        "X-Request-ID": correlation_id,
+                        "attempt": attempt,
+                        "mode": mode,
+                    },
                     "last_error": str(exc),
-                    "attempts": self.request.retries + 1,
+                    "attempts": attempt,
                     "status": "PENDING",
+                },
+            )
+            logger.error(
+                "webhook_dlq_stored",
+                extra={
+                    "request_id": correlation_id,
+                    "event_id": event_id,
+                    "order_external_id": order_ext_id,
+                    "attempt": attempt,
+                    "mode": mode,
+                    "status_code": status_code,
+                    "dlq_id": dlq_obj.pk,
                 },
             )
             return {"status": "dlq", "error": str(exc)}
 
+        logger.warning(
+            "webhook_retry",
+            extra={
+                "request_id": correlation_id,
+                "event_id": event_id,
+                "order_external_id": order_ext_id,
+                "attempt": attempt,
+                "mode": mode,
+                "status_code": status_code,
+            },
+        )
         countdown = min((2**self.request.retries) + random.uniform(0.1, 1.0), 60.0)
         raise self.retry(exc=exc, countdown=countdown)

@@ -84,9 +84,10 @@ def test_deliver_lab_webhook_bad_signature_uses_wrong_secret():
     req = responses.calls[0].request
     raw = req.body.encode("utf-8") if isinstance(req.body, str) else req.body
     ts = req.headers["X-Timestamp"]
-    expected_wrong = "sha256=" + hmac.new(
-        b"wrong-secret", f"{ts}.".encode() + raw, hashlib.sha256
-    ).hexdigest()
+    expected_wrong = (
+        "sha256="
+        + hmac.new(b"wrong-secret", f"{ts}.".encode() + raw, hashlib.sha256).hexdigest()
+    )
     assert req.headers["X-Signature-256"] == expected_wrong
 
 
@@ -132,5 +133,9 @@ def test_deliver_lab_webhook_moves_to_dlq_after_max_retries(monkeypatch):
     dlq = DeadLetterEvent.objects.get(event_id="evt-dlq-max")
     assert dlq.status == "PENDING"
     assert dlq.attempts == deliver_lab_webhook.max_retries + 1
-    assert dlq.headers == {"X-Request-ID": "corr-dlq"}
+    assert dlq.headers == {
+        "X-Request-ID": "corr-dlq",
+        "attempt": deliver_lab_webhook.max_retries + 1,
+        "mode": "503",
+    }
     assert "503" in dlq.last_error

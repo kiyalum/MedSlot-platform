@@ -58,4 +58,6 @@ class DeadLetterEventViewSet(viewsets.ReadOnlyModelViewSet):
             },
             queue="webhooks",
         )
-        return Response({"queued": True, "event_id": dlq.event_id}, status=status.HTTP_202_ACCEPTED)
+        return Response(
+            {"queued": True, "event_id": dlq.event_id}, status=status.HTTP_202_ACCEPTED
+        )

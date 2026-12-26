@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import time
 
 from django.conf import settings
@@ -13,6 +14,8 @@ from rest_framework.views import APIView
 from apps.bookings.models import AuditLog, LabResult, Order
 
 from .models import WebhookEvent
+
+logger = logging.getLogger(__name__)
 
 
 class IdempotentWebhookView(APIView):
@@ -55,6 +58,14 @@ class IdempotentWebhookView(APIView):
         )
 
         if not ok:
+            logger.warning(
+                "webhook_rejected",
+                extra={
+                    "request_id": correlation_id,
+                    "reason": reason,
+                    "status_code": 401,
+                },
+            )
             return Response(
                 {
                     "detail": f"Webhook rejected: {reason}",
@@ -66,6 +77,10 @@ class IdempotentWebhookView(APIView):
         try:
             payload = json.loads(raw_body.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
+            logger.warning(
+                "webhook_invalid_json",
+                extra={"request_id": correlation_id, "status_code": 400},
+            )
             return Response(
                 {"detail": "Invalid JSON payload", "correlation_id": correlation_id},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -73,7 +88,17 @@ class IdempotentWebhookView(APIView):
 
         event_id = request.headers.get("Idempotency-Key") or payload.get("event_id")
         order_external_id = payload.get("order_external_id")
+        order_external_id_log = str(order_external_id or "")
         if not event_id or not order_external_id:
+            logger.warning(
+                "webhook_missing_fields",
+                extra={
+                    "request_id": correlation_id,
+                    "event_id": str(event_id or ""),
+                    "order_external_id": order_external_id_log,
+                    "status_code": 400,
+                },
+            )
             return Response(
                 {
                     "detail": "event_id/Idempotency-Key and order_external_id required",
@@ -120,11 +145,29 @@ class IdempotentWebhookView(APIView):
                 event.processed = True
                 event.save(update_fields=["processed"])
         except Order.DoesNotExist:
+            logger.warning(
+                "webhook_order_not_found",
+                extra={
+                    "request_id": correlation_id,
+                    "event_id": event_id,
+                    "order_external_id": order_external_id_log,
+                    "status_code": 404,
+                },
+            )
             return Response(
                 {"detail": "Order not found", "correlation_id": correlation_id},
                 status=status.HTTP_404_NOT_FOUND,
             )
         except IntegrityError:
+            logger.info(
+                "webhook_duplicate_ignored",
+                extra={
+                    "request_id": correlation_id,
+                    "event_id": event_id,
+                    "order_external_id": order_external_id_log,
+                    "status_code": 200,
+                },
+            )
             return Response(
                 {
                     "status": "duplicate_ignored",
@@ -134,6 +177,15 @@ class IdempotentWebhookView(APIView):
                 status=status.HTTP_200_OK,
             )
 
+        logger.info(
+            "webhook_accepted",
+            extra={
+                "request_id": correlation_id,
+                "event_id": event_id,
+                "order_external_id": order_external_id_log,
+                "status_code": 202,
+            },
+        )
         return Response(
             {
                 "status": "accepted",

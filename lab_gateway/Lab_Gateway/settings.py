@@ -35,9 +35,7 @@ DEBUG = os.getenv("DEBUG")
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.getenv(
-        "ALLOWED_HOSTS", "127.0.0.1,localhost,lab_gateway"
-    ).split(",")
+    for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,lab_gateway").split(",")
     if h.strip()
 ]
 
@@ -155,10 +153,39 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-EMAIL_BACKEND = os.getenv(
-    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
-)
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {
+        "request_id": {
+            "()": "Lab_Gateway.logging_fmt.RequestIDFilter",
+        },
+    },
+    "formatters": {
+        "json": {
+            "()": "Lab_Gateway.logging_fmt.JsonFormatter",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request_id"],
+            "formatter": "json",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+    "loggers": {
+        "apps.webhooks": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "apps.delivery": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "celery": {"handlers": ["console"], "level": "INFO", "propagate": False},
+    },
+}
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (

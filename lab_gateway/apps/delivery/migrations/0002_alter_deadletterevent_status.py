@@ -4,15 +4,22 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('delivery', '0001_initial'),
+        ("delivery", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='deadletterevent',
-            name='status',
-            field=models.CharField(choices=[('PENDING', 'Pending'), ('REPLAYING', 'Replaying'), ('REPLAYED', 'Replayed')], default='PENDING', max_length=16),
+            model_name="deadletterevent",
+            name="status",
+            field=models.CharField(
+                choices=[
+                    ("PENDING", "Pending"),
+                    ("REPLAYING", "Replaying"),
+                    ("REPLAYED", "Replayed"),
+                ],
+                default="PENDING",
+                max_length=16,
+            ),
         ),
     ]

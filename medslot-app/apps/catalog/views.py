@@ -22,7 +22,9 @@ class TimeSlotPermission(BasePermission):
             return False
         if request.method in SAFE_METHODS:
             return True
-        return getattr(user, "role", None) in ("Doctor", "LabAdmin") or user.is_superuser
+        return (
+            getattr(user, "role", None) in ("Doctor", "LabAdmin") or user.is_superuser
+        )
 
     def has_object_permission(self, request, view, obj):
         user = request.user
