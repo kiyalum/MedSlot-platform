@@ -253,6 +253,57 @@ jobs:
           docker compose exec -T medslot_api python manage.py migrate --noinput
           docker compose exec -T lab_gateway_api python manage.py migrate --noinput
 
+      - name: Seed smoke Order
+        run: |
+          docker compose exec -T medslot_api python manage.py shell -c "
+          from datetime import timedelta
+          from django.contrib.auth import get_user_model
+          from django.utils import timezone
+          from apps.bookings.models import Booking, Order
+          from apps.catalog.models import Procedure, TimeSlot
+
+          User = get_user_model()
+          patient, _ = User.objects.get_or_create(
+              username='smoke_patient',
+              defaults={'email': 'p@smoke.local', 'role': User.Role.PATIENT},
+          )
+          doctor, _ = User.objects.get_or_create(
+              username='smoke_doctor',
+              defaults={'email': 'd@smoke.local', 'role': User.Role.DOCTOR},
+          )
+
+          procedure, _ = Procedure.objects.get_or_create(
+              code='SMOKE-PROC',
+              defaults={'name': 'Smoke Procedure', 'duration_minutes': 15, 'is_active': True},
+          )
+
+          now = timezone.now()
+          slot = TimeSlot.objects.filter(booking__isnull=True).first()
+          if slot is None:
+              slot = TimeSlot.objects.create(
+                  procedure=procedure,
+                  doctor=doctor,
+                  start_at=now + timedelta(hours=1),
+                  end_at=now + timedelta(hours=2),
+                  is_booked=True,
+              )
+
+          booking, _ = Booking.objects.get_or_create(
+              slot=slot,
+              defaults={
+                  'patient': patient,
+                  'doctor': doctor,
+                  'procedure': procedure,
+                  'status': Booking.Status.CONFIRMED,
+              },
+          )
+          Order.objects.get_or_create(
+              external_id='ORD-SMOKE-001',
+              defaults={'booking': booking, 'status': Order.Status.CREATED},
+          )
+          print('SEEDED ORD-SMOKE-001')
+          "
+
       - name: Run smoke script (if present)
         run: |
           if [ -f scripts/smoke_webhooks.py ]; then
@@ -286,4 +337,3 @@ jobs:
     steps:
       - name: Run staging deploy / compose check
         run: echo "Secrets loaded for staging"
-
