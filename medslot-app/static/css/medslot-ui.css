@@ -1,0 +1,15 @@
+.trace-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.status-badge {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.status-PENDING { background-color: #fff3cd; color: #664d03; border: 1px solid #ffda6a; }
+.status-REPLAYING, .status-SENT_TO_LAB { background-color: #cff4fc; color: #055160; border: 1px solid #9eeaf9; }
+.status-COMPLETED, .status-REPLAYED, .status-READY, .status-CONFIRMED { background-color: #d1e7dd; color: #0f5132; border: 1px solid #a3cfbb; }
+.status-FAILED, .status-CANCELLED, .status-401, .status-403, .status-500 { background-color: #f8d7da; color: #842029; border: 1px solid #f1aeb5; }
