@@ -34,7 +34,9 @@ class BookingSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         request = self.context["request"]
         user = request.user
-        slot: TimeSlot | None = attrs.get("slot") or getattr(self.instance, "slot", None)
+        slot: TimeSlot | None = attrs.get("slot") or getattr(
+            self.instance, "slot", None
+        )
         procedure = attrs.get("procedure") or getattr(self.instance, "procedure", None)
         doctor = attrs.get("doctor") or getattr(self.instance, "doctor", None)
 
@@ -52,7 +54,11 @@ class BookingSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {"doctor": "Doctor does not match the selected slot."}
                 )
-            if user.role == "Patient" and "status" in attrs and attrs["status"] != Booking.Status.PENDING:
+            if (
+                user.role == "Patient"
+                and "status" in attrs
+                and attrs["status"] != Booking.Status.PENDING
+            ):
                 raise serializers.ValidationError(
                     {"status": "Patients cannot set non-PENDING status on creation."}
                 )
@@ -113,5 +119,13 @@ class BookingSerializer(serializers.ModelSerializer):
 class LabResultSerializer(serializers.ModelSerializer):
     class Meta:
         model = LabResult
-        fields = ("id", "order", "status", "summary", "raw_payload", "created_at", "updated_at")
+        fields = (
+            "id",
+            "order",
+            "status",
+            "summary",
+            "raw_payload",
+            "created_at",
+            "updated_at",
+        )
         read_only_fields = ("id", "order", "raw_payload", "created_at", "updated_at")

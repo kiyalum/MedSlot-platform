@@ -31,9 +31,7 @@ class UserAdmin(BaseUserAdmin):
         "set_role_lab_admin",
     )
 
-    fieldsets = BaseUserAdmin.fieldsets + (
-        ("Platform role", {"fields": ("role",)}),
-    )
+    fieldsets = BaseUserAdmin.fieldsets + (("Platform role", {"fields": ("role",)}),)
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
         ("Platform role", {"fields": ("role",)}),
     )

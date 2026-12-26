@@ -35,9 +35,7 @@ DEBUG = os.getenv("DEBUG")
 
 ALLOWED_HOSTS = [
     h.strip()
-    for h in os.getenv(
-        "ALLOWED_HOSTS", "127.0.0.1,localhost,lab_gateway"
-    ).split(",")
+    for h in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost,lab_gateway").split(",")
     if h.strip()
 ]
 

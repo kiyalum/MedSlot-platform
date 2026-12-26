@@ -99,8 +99,12 @@ def test_dlq_pending_alert_counts_stale_events():
         last_error="500",
         status="PENDING",
     )
-    DeadLetterEvent.objects.filter(pk=fresh.pk).update(created_at=now - timedelta(minutes=2))
-    DeadLetterEvent.objects.filter(pk=stale.pk).update(created_at=now - timedelta(minutes=30))
+    DeadLetterEvent.objects.filter(pk=fresh.pk).update(
+        created_at=now - timedelta(minutes=2)
+    )
+    DeadLetterEvent.objects.filter(pk=stale.pk).update(
+        created_at=now - timedelta(minutes=30)
+    )
 
     stats = check_dlq_pending_alert(stale_minutes=15)
     assert stats == {"pending": 2, "stale": 1}
@@ -131,7 +135,9 @@ def test_dlq_api_filter_stats_and_replay_conflict(admin_client):
     assert stats_resp.data["pending"] == 1
 
     list_url = reverse("delivery:dlq-list")
-    filtered_resp = admin_client.get(list_url, {"status": "PENDING", "event_id": "evt-pending"})
+    filtered_resp = admin_client.get(
+        list_url, {"status": "PENDING", "event_id": "evt-pending"}
+    )
     assert filtered_resp.status_code == 200
     results = filtered_resp.data.get("results", filtered_resp.data)
     assert len(results) == 1
@@ -149,7 +155,9 @@ def test_dlq_api_filter_stats_and_replay_conflict(admin_client):
 def test_worker_retry_then_dlq_on_503():
     FaultConfig.objects.create(active=True, mode="503", delay_seconds=0.0)
 
-    with patch("apps.delivery.tasks.requests.post", side_effect=requests.HTTPError("503")):
+    with patch(
+        "apps.delivery.tasks.requests.post", side_effect=requests.HTTPError("503")
+    ):
         # Викликаємо напряму з retries == max_retries, щоб перевірити запис у DLQ без нескінченного циклу
         task = deliver_lab_webhook
         task.push_request(retries=task.max_retries)

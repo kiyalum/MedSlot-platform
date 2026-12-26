@@ -84,9 +84,10 @@ def test_deliver_lab_webhook_bad_signature_uses_wrong_secret():
     req = responses.calls[0].request
     raw = req.body.encode("utf-8") if isinstance(req.body, str) else req.body
     ts = req.headers["X-Timestamp"]
-    expected_wrong = "sha256=" + hmac.new(
-        b"wrong-secret", f"{ts}.".encode() + raw, hashlib.sha256
-    ).hexdigest()
+    expected_wrong = (
+        "sha256="
+        + hmac.new(b"wrong-secret", f"{ts}.".encode() + raw, hashlib.sha256).hexdigest()
+    )
     assert req.headers["X-Signature-256"] == expected_wrong
 
 

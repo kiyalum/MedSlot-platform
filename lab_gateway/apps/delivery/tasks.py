@@ -41,8 +41,9 @@ def sign_payload(raw_body: bytes, secret: str) -> tuple[str, str]:
     return ts, f"sha256={sig}"
 
 
-@shared_task(bind=True, max_retries=5, acks_late=True,
-             soft_time_limit=15, time_limit=30)
+@shared_task(
+    bind=True, max_retries=5, acks_late=True, soft_time_limit=15, time_limit=30
+)
 def deliver_lab_webhook(
     self,
     event_id: str,
