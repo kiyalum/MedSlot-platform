@@ -237,7 +237,7 @@ MEDSLOT_WEBHOOK_URL = os.getenv(
     "http://medslot_api:8000/api/v1/webhooks/lab-results/",
 )
 
-SENTRY_DSN = os.getenv("SENTRY_DSN", "lab-sentry-dsn")
+SENTRY_DSN = os.getenv("SENTRY_DSN", "")
 if SENTRY_DSN:
     sentry_sdk.init(
         dsn=SENTRY_DSN,
