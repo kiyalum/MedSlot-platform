@@ -1,0 +1,447 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: MedSlot Platform\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 03:46+0200\n"
+"PO-Revision-Date: 2026-12-27 03:46+0200\n"
+"Last-Translator: MedSlot Team\n"
+"Language-Team: Ukrainian\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: .\lab_gateway\apps\delivery\views_ui.py:49
+msgid "Невідомий режим FaultConfig."
+msgstr "Невідомий режим FaultConfig."
+
+#: .\lab_gateway\apps\delivery\views_ui.py:56
+msgid "Некоректне значення затримки."
+msgstr "Некоректне значення затримки."
+
+#: .\lab_gateway\apps\delivery\views_ui.py:64
+msgid "Конфігурацію збоїв оновлено."
+msgstr "Конфігурацію збоїв оновлено."
+
+#: .\lab_gateway\apps\delivery\views_ui.py:94
+#, python-format
+msgid "Тестову доставку поставлено в чергу: %(event_id)s"
+msgstr "Тестову доставку поставлено в чергу: %(event_id)s"
+
+#: .\lab_gateway\apps\delivery\views_ui.py:146
+#, python-format
+msgid "Подія %(event_id)s уже виконується (REPLAYING)."
+msgstr "Подія %(event_id)s уже виконується (REPLAYING)."
+
+#: .\lab_gateway\apps\delivery\views_ui.py:171
+#, python-format
+msgid "Replay запущено для %(event_id)s."
+msgstr "Replay запущено для %(event_id)s."
+
+#: .\templates\base.html:7
+msgid "Платформа"
+msgstr "Платформа"
+
+#: .\templates\base.html:48
+msgid "Перемкнути навігацію"
+msgstr "Перемкнути навігацію"
+
+#: .\templates\base.html:56 .\templates\catalog\list.html:4
+msgid "Каталог і слоти"
+msgstr "Каталог і слоти"
+
+#: .\templates\base.html:62 .\templates\bookings\list.html:4
+#: .\templates\bookings\list.html:9
+msgid "Бронювання"
+msgstr "Бронювання"
+
+#: .\templates\base.html:80
+msgid "Дашборд вебхуків"
+msgstr "Дашборд вебхуків"
+
+#: .\templates\base.html:85
+msgid "Dead Letter Queue (DLQ)"
+msgstr "Dead Letter Queue (DLQ)"
+
+#: .\templates\base.html:105
+msgid "Перемикач мови"
+msgstr "Перемикач мови"
+
+#: .\templates\base.html:123
+msgid "Вийти"
+msgstr "Вийти"
+
+#: .\templates\base.html:128 .\templates\errors\403.html:43
+#: .\templates\registration\login.html:32
+msgid "Увійти"
+msgstr "Увійти"
+
+#: .\templates\base.html:144
+msgid "Закрити"
+msgstr "Закрити"
+
+#: .\templates\base.html:170
+msgid "Копіювати Request-ID"
+msgstr "Копіювати Request-ID"
+
+#: .\templates\bookings\form.html:4 .\templates\bookings\list.html:14
+msgid "Нове бронювання"
+msgstr "Нове бронювання"
+
+#: .\templates\bookings\form.html:7
+msgid "Створити бронювання"
+msgstr "Створити бронювання"
+
+#: .\templates\bookings\form.html:13
+msgid "Оберіть вільний слот"
+msgstr "Оберіть вільний слот"
+
+#: .\templates\bookings\form.html:20
+msgid "Немає вільних слотів"
+msgstr "Немає вільних слотів"
+
+#: .\templates\bookings\form.html:25
+msgid "Підтвердити"
+msgstr "Підтвердити"
+
+#: .\templates\bookings\form.html:26 .\templates\errors\403.html:36
+msgid "Назад"
+msgstr "Назад"
+
+#: .\templates\bookings\lab_order_detail.html:4
+#: .\templates\bookings\lab_order_detail.html:9
+#: .\templates\bookings\list.html:41
+msgid "Замовлення"
+msgstr "Замовлення"
+
+#: .\templates\bookings\lab_order_detail.html:11
+#: .\templates\bookings\list.html:36 .\templates\catalog\list.html:36
+#: .\templates\catalog\list.html:89
+msgid "Процедура"
+msgstr "Процедура"
+
+#: .\templates\bookings\lab_order_detail.html:32
+msgid "Результат аналізу (LabResult)"
+msgstr "Результат аналізу (LabResult)"
+
+#: .\templates\bookings\lab_order_detail.html:36
+#: .\templates\bookings\list.html:40 .\templates\catalog\list.html:93
+msgid "Статус"
+msgstr "Статус"
+
+#: .\templates\bookings\lab_order_detail.html:39
+msgid "Висновок"
+msgstr "Висновок"
+
+#: .\templates\bookings\lab_order_detail.html:42
+msgid "Результат ще не надійшов."
+msgstr "Результат ще не надійшов."
+
+#: .\templates\bookings\lab_order_detail.html:48
+msgid "Історія AuditLog"
+msgstr "Історія AuditLog"
+
+#: .\templates\bookings\lab_order_detail.html:53
+msgid "Час"
+msgstr "Час"
+
+#: .\templates\bookings\lab_order_detail.html:54
+#: .\templates\catalog\list.html:94 .\templates\delivery\dashboard.html:183
+msgid "Дія"
+msgstr "Дія"
+
+#: .\templates\bookings\lab_order_detail.html:55
+msgid "Об'єкт"
+msgstr "Об'єкт"
+
+#: .\templates\bookings\lab_order_detail.html:68
+msgid "Записів аудиту немає."
+msgstr "Записів аудиту немає."
+
+#: .\templates\bookings\list.html:10
+msgid "Скоуп залежить від ролі: пацієнт бачить свої, лікар — призначені йому."
+msgstr "Скоуп залежить від ролі: пацієнт бачить свої, лікар — призначені йому."
+
+#: .\templates\bookings\list.html:22 .\templates\delivery\dlq.html:24
+msgid "Усі статуси"
+msgstr "Усі статуси"
+
+#: .\templates\bookings\list.html:37
+msgid "Пацієнт"
+msgstr "Пацієнт"
+
+#: .\templates\bookings\list.html:38 .\templates\catalog\list.html:90
+msgid "Лікар"
+msgstr "Лікар"
+
+#: .\templates\bookings\list.html:39
+msgid "Час слоту"
+msgstr "Час слоту"
+
+#: .\templates\bookings\list.html:42
+msgid "Дії"
+msgstr "Дії"
+
+#: .\templates\bookings\list.html:74
+msgid "Скасувати бронювання?"
+msgstr "Скасувати бронювання?"
+
+#: .\templates\bookings\list.html:76
+msgid "Скасувати"
+msgstr "Скасувати"
+
+#: .\templates\bookings\list.html:82
+msgid "Бронювань немає."
+msgstr "Бронювань немає."
+
+#: .\templates\catalog\list.html:9
+msgid "Каталог процедур і слоти"
+msgstr "Каталог процедур і слоти"
+
+#: .\templates\catalog\list.html:10
+msgid "Фільтрація процедур та доступних часових вікон лікарів."
+msgstr "Фільтрація процедур та доступних часових вікон лікарів."
+
+#: .\templates\catalog\list.html:14
+msgid "Кеш актуальний"
+msgstr "Кеш актуальний"
+
+#: .\templates\catalog\list.html:16
+msgid "Кеш оновлено / miss"
+msgstr "Кеш оновлено / miss"
+
+#: .\templates\catalog\list.html:18
+msgid "Кеш: оберіть процедуру й дату"
+msgstr "Кеш: оберіть процедуру й дату"
+
+#: .\templates\catalog\list.html:32
+msgid "Код процедури"
+msgstr "Код процедури"
+
+#: .\templates\catalog\list.html:38
+msgid "Усі процедури"
+msgstr "Усі процедури"
+
+#: .\templates\catalog\list.html:47
+msgid "Дата"
+msgstr "Дата"
+
+#: .\templates\catalog\list.html:54
+msgid "Лише вільні"
+msgstr "Лише вільні"
+
+#: .\templates\catalog\list.html:56
+msgid "Застосувати"
+msgstr "Застосувати"
+
+#: .\templates\catalog\list.html:61
+msgid "Активні процедури"
+msgstr "Активні процедури"
+
+#: .\templates\catalog\list.html:69
+msgid "хв"
+msgstr "хв"
+
+#: .\templates\catalog\list.html:79
+msgid "Процедур не знайдено."
+msgstr "Процедур не знайдено."
+
+#: .\templates\catalog\list.html:83
+msgid "Часові слоти (TimeSlot)"
+msgstr "Часові слоти (TimeSlot)"
+
+#: .\templates\catalog\list.html:91
+msgid "Початок"
+msgstr "Початок"
+
+#: .\templates\catalog\list.html:92
+msgid "Кінець"
+msgstr "Кінець"
+
+#: .\templates\catalog\list.html:106
+msgid "Зайнято"
+msgstr "Зайнято"
+
+#: .\templates\catalog\list.html:108
+msgid "Вільно"
+msgstr "Вільно"
+
+#: .\templates\catalog\list.html:114
+msgid "Забронювати"
+msgstr "Забронювати"
+
+#: .\templates\catalog\list.html:117
+msgid "Керування через API"
+msgstr "Керування через API"
+
+#: .\templates\catalog\list.html:124
+msgid "Слотів за обраними фільтрами немає."
+msgstr "Слотів за обраними фільтрами немає."
+
+#: .\templates\delivery\dashboard.html:4
+msgid "Lab Gateway — Дашборд доставки"
+msgstr "Lab Gateway — Дашборд доставки"
+
+#: .\templates\delivery\dashboard.html:9
+msgid "Операційна панель вебхуків"
+msgstr "Операційна панель вебхуків"
+
+#: .\templates\delivery\dashboard.html:13
+msgid "Відкрити DLQ"
+msgstr "Відкрити DLQ"
+
+#: .\templates\delivery\dashboard.html:48
+msgid "Усього в DLQ"
+msgstr "Усього в DLQ"
+
+#: .\templates\delivery\dashboard.html:72
+msgid "Режим"
+msgstr "Режим"
+
+#: .\templates\delivery\dashboard.html:83
+msgid "Затримка (сек)"
+msgstr "Затримка (сек)"
+
+#: .\templates\delivery\dashboard.html:103
+msgid "Активний"
+msgstr "Активний"
+
+#: .\templates\delivery\dashboard.html:106
+msgid "Зберегти FaultConfig"
+msgstr "Зберегти FaultConfig"
+
+#: .\templates\delivery\dashboard.html:114
+msgid "Тестова доставка вебхука"
+msgstr "Тестова доставка вебхука"
+
+#: .\templates\delivery\dashboard.html:162
+msgid "Запустити тестову доставку"
+msgstr "Запустити тестову доставку"
+
+#: .\templates\delivery\dashboard.html:171
+msgid "Останні події в DLQ"
+msgstr "Останні події в DLQ"
+
+#: .\templates\delivery\dashboard.html:172
+msgid "Усі записи"
+msgstr "Усі записи"
+
+#: .\templates\delivery\dashboard.html:221
+msgid "Подій у DLQ немає."
+msgstr "Подій у DLQ немає."
+
+#: .\templates\delivery\dlq.html:4
+msgid "Lab Gateway — Dead Letter Queue"
+msgstr "Lab Gateway — Dead Letter Queue"
+
+#: .\templates\delivery\dlq.html:17
+msgid "Дашборд"
+msgstr "Дашборд"
+
+#: .\templates\delivery\dlq.html:37
+msgid "Пошук за event_id або correlation_id / X-Request-ID"
+msgstr "Пошук за event_id або correlation_id / X-Request-ID"
+
+#: .\templates\delivery\dlq.html:42
+msgid "Фільтр"
+msgstr "Фільтр"
+
+#: .\templates\delivery\dlq.html:47
+msgid "Скинути"
+msgstr "Скинути"
+
+#: .\templates\delivery\dlq.html:86
+msgid "Деталі"
+msgstr "Деталі"
+
+#: .\templates\delivery\dlq.html:139
+msgid "Записів у DLQ за вибраними критеріями не знайдено."
+msgstr "Записів у DLQ за вибраними критеріями не знайдено."
+
+#: .\templates\errors\403.html:4
+msgid "Доступ заборонено (403)"
+msgstr "Доступ заборонено (403)"
+
+#: .\templates\errors\403.html:16
+msgid "Недостатньо прав для доступу"
+msgstr "Недостатньо прав для доступу"
+
+#: .\templates\errors\403.html:18
+msgid ""
+"Ваша роль або статус автентифікації не дозволяють виконати цю дію. Перевірка "
+"виконується на рівні бекенду/DRF."
+msgstr ""
+"Ваша роль або статус автентифікації не дозволяють виконати цю дію. Перевірка "
+"виконується на рівні бекенду/DRF."
+
+#: .\templates\errors\403.html:23
+msgid "Ідентифікатор трасування для інциденту"
+msgstr "Ідентифікатор трасування для інциденту"
+
+#: .\templates\errors\403.html:28 .\templates\errors\404.html:34
+#: .\templates\errors\500.html:28
+msgid "Копіювати"
+msgstr "Копіювати"
+
+#: .\templates\errors\403.html:39 .\templates\errors\500.html:38
+msgid "До каталогу"
+msgstr "До каталогу"
+
+#: .\templates\errors\404.html:4
+msgid "Сторінку не знайдено (404)"
+msgstr "Сторінку не знайдено (404)"
+
+#: .\templates\errors\404.html:16
+msgid "Запитаний ресурс не знайдено"
+msgstr "Запитаний ресурс не знайдено"
+
+#: .\templates\errors\404.html:18
+msgid ""
+"Перевірте адресу або префікс сервісу (наприклад, /api/v1/... чи /api/"
+"lab/...)."
+msgstr ""
+"Перевірте адресу або префікс сервісу (наприклад, /api/v1/... чи /api/"
+"lab/...)."
+
+#: .\templates\errors\404.html:23
+msgid "Шлях:"
+msgstr "Шлях:"
+
+#: .\templates\errors\404.html:41
+msgid "На головну"
+msgstr "На головну"
+
+#: .\templates\errors\500.html:4
+msgid "Внутрішня помилка сервера (500)"
+msgstr "Внутрішня помилка сервера (500)"
+
+#: .\templates\errors\500.html:16
+msgid "Сталася внутрішня помилка сервісу"
+msgstr "Сталася внутрішня помилка сервісу"
+
+#: .\templates\errors\500.html:18
+msgid ""
+"Запит перервано. Передайте ідентифікатор нижче для пошуку події в логах або "
+"DLQ."
+msgstr ""
+"Запит перервано. Передайте ідентифікатор нижче для пошуку події в логах або "
+"DLQ."
+
+#: .\templates\errors\500.html:36
+msgid "Повторити"
+msgstr "Повторити"
+
+#: .\templates\registration\login.html:4
+msgid "Вхід"
+msgstr "Вхід"
+
+#: .\templates\registration\login.html:10
+msgid "Вхід у систему"
+msgstr "Вхід у систему"
