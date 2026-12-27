@@ -37,102 +37,101 @@
 </head>
 <body>
     {% with active_lang=current_lang|default:LANGUAGE_CODE|default:'uk' %}
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
-        <div class="container">
-            <a class="navbar-brand fw-semibold" href="/">
-                <i class="bi bi-hospital me-2"></i>
-                {% block brand_name %}{{ SERVICE_NAME|default:"MedSlot Platform" }}{% endblock %}
-            </a>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" href="/api/v1/catalog/ui/">
+                    <i class="bi bi-hospital me-2"></i>
+                    {% block brand_name %}{{ SERVICE_NAME|default:"MedSlot Platform" }}{% endblock %}
+                </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-                    aria-controls="mainNavbar" aria-expanded="false" aria-label="{% trans 'Перемкнути навігацію' %}">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="{% trans 'Перемкнути навігацію' %}">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-            <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/api/v1/catalog/ui/">
-                            <i class="bi bi-calendar2-check me-1"></i>{% trans "Каталог і слоти" %}
-                        </a>
-                    </li>
-                    {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/api/v1/bookings/ui/">
-                            <i class="bi bi-journal-medical me-1"></i>{% trans "Бронювання" %}
-                        </a>
-                    </li>
-                    {% endif %}
-                    {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/api/docs/">
-                            <i class="bi bi-braces me-1"></i>API Docs
-                        </a>
-                    </li>
-
-                    {% if user.is_authenticated and user.is_staff or user.is_superuser %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-cpu me-1"></i>Lab Gateway
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark">
-                            <li>
-                                <a class="dropdown-item" href="/api/lab/api/v1/delivery/">
-                                    {% trans "Дашборд вебхуків" %}
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/api/v1/catalog/ui/">
+                                <i class="bi bi-calendar2-check me-1"></i>{% trans "Каталог і слоти" %}
+                            </a>
+                        </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/api/v1/bookings/ui/">
+                                    <i class="bi bi-journal-medical me-1"></i>{% trans "Бронювання" %}
                                 </a>
                             </li>
-                            <li>
-                                <a class="dropdown-item" href="/api/lab/api/v1/delivery/dlq/">
-                                    {% trans "Dead Letter Queue (DLQ)" %}
+                            {% endif %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="/api/docs/">
+                                    <i class="bi bi-braces me-1"></i>API Docs
                                 </a>
                             </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="/api/lab/api/docs/">
-                                    Lab Swagger
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                    {% endif %}
 
-                    {% block extra_nav %}{% endblock %}
-                </ul>
+                        {% if user.is_authenticated and user.is_staff or user.is_superuser %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-cpu me-1"></i>Lab Gateway
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                <li>
+                                    <a class="dropdown-item" href="/api/lab/api/v1/delivery/">
+                                        {% trans "Дашборд вебхуків" %}
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="/api/lab/api/v1/delivery/dlq/">
+                                        {% trans "Dead Letter Queue (DLQ)" %}
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="/api/lab/api/docs/">
+                                        Lab Swagger
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        {% endif %}
 
-                <div class="d-flex align-items-center gap-3">
-                    <form action="{% url 'set_language' %}" method="post" class="d-flex">
-                        {% csrf_token %}
-                        <input name="next" type="hidden" value="{{ request.get_full_path|default:'/' }}">
-                        <div class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Перемикач мови' %}">
-                            <button type="submit" name="language" value="uk"
-                                    class="btn {% if active_lang == 'uk' %}btn-light{% else %}btn-outline-light{% endif %}">
-                                UA
-                            </button>
-                            <button type="submit" name="language" value="en"
-                                    class="btn {% if active_lang == 'en' %}btn-light{% else %}btn-outline-light{% endif %}">
-                                EN
-                            </button>
-                        </div>
-                    </form>
+                        {% block extra_nav %}{% endblock %}
+                    </ul>
 
-                    {% if user.is_authenticated %}
-                        <span class="navbar-text text-light small d-none d-md-inline">
-                            <i class="bi bi-person-circle me-1"></i>{{ user.username }}
-                        </span>
-                        <form action="{% url 'logout' %}" method="post" class="d-inline">
+                    <div class="d-flex align-items-center gap-3">
+                        <form action="{% url 'set_language' %}" method="post" class="d-flex">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-danger btn-sm">{% trans "Вийти" %}</button>
+                            <input name="next" type="hidden" value="{{ request.get_full_path|default:'/' }}">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="{% trans 'Перемикач мови' %}">
+                                <button type="submit" name="language" value="uk"
+                                        class="btn {% if active_lang == 'uk' %}btn-light{% else %}btn-outline-light{% endif %}">
+                                    UA
+                                </button>
+                                <button type="submit" name="language" value="en"
+                                        class="btn {% if active_lang == 'en' %}btn-light{% else %}btn-outline-light{% endif %}">
+                                    EN
+                                </button>
+                            </div>
                         </form>
-                    {% else %}
-                        <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
-                           class="btn btn-outline-light btn-sm">
-                            {% trans "Увійти" %}
-                        </a>
-                    {% endif %}
+
+                        {% if user.is_authenticated %}
+                            <span class="navbar-text text-light small d-none d-md-inline">
+                                <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                            </span>
+                            <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">{% trans "Вийти" %}</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
+                               class="btn btn-outline-light btn-sm">
+                                {% trans "Увійти" %}
+                            </a>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
-        </div>
-    </nav>
+        </nav>
     {% endwith %}
 
     <main class="container mb-5">

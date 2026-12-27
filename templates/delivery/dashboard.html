@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Lab Gateway — Дашборд доставки" %}{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">{% trans "Операційна панель вебхуків" %}</h1>
+            <div class="text-muted small">lab_gateway · Fault injection &amp; DLQ</div>
+        </div>
+        <a class="btn btn-outline-primary" href="{% url 'delivery_ui:dlq_list' %}">
+            {% trans "Відкрити DLQ" %}
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">PENDING</div>
+                    <div class="fs-3 fw-semibold">{{ stats.pending }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">REPLAYING</div>
+                    <div class="fs-3 fw-semibold">{{ stats.replaying }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">REPLAYED</div>
+                    <div class="fs-3 fw-semibold">{{ stats.replayed }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="text-muted small">{% trans "Усього в DLQ" %}</div>
+                    <div class="fs-3 fw-semibold">{{ stats.total }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">FaultConfig</span>
+                    {% if fault_config.active %}
+                        <span class="badge text-bg-warning">ACTIVE: {{ fault_config.mode }}</span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">INACTIVE</span>
+                    {% endif %}
+                </div>
+
+                <div class="card-body">
+                    <form method="post" action="{% url 'delivery_ui:update_fault_config' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label" for="faultMode">{% trans "Режим" %}</label>
+                            <select class="form-select" id="faultMode" name="mode">
+                                {% for code, label in fault_modes %}
+                                    <option value="{{ code }}" {% if fault_config.mode == code %}selected{% endif %}>
+                                        {{ code }} — {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="delaySeconds">{% trans "Затримка (сек)" %}</label>
+                            <input
+                                type="number"
+                                step="0.1"
+                                min="0"
+                                class="form-control font-monospace"
+                                id="delaySeconds"
+                                name="delay_seconds"
+                                value="{{ fault_config.delay_seconds }}"
+                            >
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                id="faultActive"
+                                name="active"
+                                {% if fault_config.active %}checked{% endif %}
+                            >
+                            <label class="form-check-label" for="faultActive">{% trans "Активний" %}</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">{% trans "Зберегти FaultConfig" %}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">{% trans "Тестова доставка вебхука" %}</div>
+
+                <div class="card-body">
+                    <form method="post" action="{% url 'delivery_ui:test_delivery' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label" for="eventId">event_id</label>
+                            <input
+                                type="text"
+                                class="form-control font-monospace"
+                                id="eventId"
+                                name="event_id"
+                                placeholder="evt-demo-001 (або залиште порожнім)"
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="correlationId">correlation_id / X-Request-ID</label>
+                            <input
+                                type="text"
+                                class="form-control font-monospace"
+                                id="correlationId"
+                                name="correlation_id"
+                                placeholder="auto-generated"
+                            >
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="orderCode">order_code</label>
+                                <input
+                                    type="text"
+                                    class="form-control font-monospace"
+                                    id="orderCode"
+                                    name="order_code"
+                                    value="ORD-DEMO-001"
+                                >
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label" for="resultStatus">status</label>
+                                <select class="form-select" id="resultStatus" name="result_status">
+                                    <option value="COMPLETED" selected>COMPLETED</option>
+                                    <option value="FAILED">FAILED</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">{% trans "Запустити тестову доставку" %}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">{% trans "Останні події в DLQ" %}</span>
+            <a class="small text-decoration-none" href="{% url 'delivery_ui:dlq_list' %}">{% trans "Усі записи" %} →</a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>event_id</th>
+                        <th>status</th>
+                        <th>attempts</th>
+                        <th>last_error</th>
+                        <th class="text-end">{% trans "Дія" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ev in recent_dlq %}
+                        <tr>
+                            <td class="font-monospace small">{{ ev.event_id }}</td>
+                            <td>
+                                {% if ev.status == "PENDING" %}
+                                    <span class="badge text-bg-warning">PENDING</span>
+                                {% elif ev.status == "REPLAYING" %}
+                                    <span class="badge text-bg-info">REPLAYING</span>
+                                {% else %}
+                                    <span class="badge text-bg-success">REPLAYED</span>
+                                {% endif %}
+                            </td>
+                            <td class="font-monospace">{{ ev.attempts }}</td>
+                            <td class="small text-truncate" style="max-width: 340px;">{{ ev.last_error }}</td>
+                            <td class="text-end">
+                                <form
+                                    method="post"
+                                    action="{% url 'delivery_ui:dlq_replay' ev.pk %}"
+                                    class="d-inline js-replay-form"
+                                    data-event-id="{{ ev.event_id }}"
+                                >
+                                    {% csrf_token %}
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm btn-outline-dark"
+                                        {% if ev.status == "REPLAYING" %}disabled{% endif %}
+                                    >
+                                        Replay
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">{% trans "Подій у DLQ немає." %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.querySelectorAll(".js-replay-form").forEach((form) => {
+            form.addEventListener("submit", (e) => {
+                const eventId = form.dataset.eventId || "";
+                if (!window.confirm(`Підтвердити Replay для події ${eventId}?`)) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+{% endblock %}

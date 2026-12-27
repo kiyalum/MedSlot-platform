@@ -44,6 +44,7 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/v1/", include(("apps.orders.urls", "orders"), namespace="orders")),
     path("api/v1/delivery/", include(("apps.delivery.urls", "delivery"), namespace="delivery")),
+    path("ops/delivery/", include(("apps.delivery.urls_ui", "delivery_ui"), namespace="delivery_ui")),
 ]
 
 handler403 = custom_403
