@@ -52,16 +52,17 @@
             <div class="collapse navbar-collapse" id="mainNavbar">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="/api/v1/catalog/">
+                        <a class="nav-link" href="/api/v1/catalog/ui/">
                             <i class="bi bi-calendar2-check me-1"></i>{% trans "Каталог і слоти" %}
                         </a>
                     </li>
                     {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link" href="/api/v1/bookings/">
+                        <a class="nav-link" href="/api/v1/bookings/ui/">
                             <i class="bi bi-journal-medical me-1"></i>{% trans "Бронювання" %}
                         </a>
                     </li>
+                    {% endif %}
                     {% endif %}
                     <li class="nav-item">
                         <a class="nav-link" href="/api/docs/">
