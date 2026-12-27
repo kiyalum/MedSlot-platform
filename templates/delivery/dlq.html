@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Lab Gateway — Dead Letter Queue" %}{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Dead Letter Queue</h1>
+            <div class="text-muted small">
+                PENDING: <span class="font-monospace">{{ stats.pending }}</span> ·
+                REPLAYING: <span class="font-monospace">{{ stats.replaying }}</span> ·
+                REPLAYED: <span class="font-monospace">{{ stats.replayed }}</span>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary" href="{% url 'delivery_ui:dashboard' %}">
+            ← {% trans "Дашборд" %}
+        </a>
+    </div>
+
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-sm-4 col-md-3">
+            <select class="form-select" name="status" aria-label="Status filter">
+                <option value="">{% trans "Усі статуси" %}</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ code }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-sm-6 col-md-5">
+            <input
+                type="search"
+                class="form-control font-monospace"
+                name="q"
+                value="{{ query }}"
+                placeholder="{% trans 'Пошук за event_id або correlation_id / X-Request-ID' %}"
+            >
+        </div>
+
+        <div class="col-sm-2 col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary">{% trans "Фільтр" %}</button>
+        </div>
+
+        {% if status_filter or query %}
+            <div class="col-auto d-flex align-items-center">
+                <a class="btn btn-link text-decoration-none" href="{% url 'delivery_ui:dlq_list' %}">{% trans "Скинути" %}</a>
+            </div>
+        {% endif %}
+    </form>
+
+    <div class="accordion" id="dlqAccordion">
+        {% for ev in events %}
+            <div class="card mb-2">
+                <div class="card-header bg-transparent py-2">
+                    <div class="row align-items-center g-2">
+                        <div class="col-md-4 font-monospace small text-break">
+                            <strong>{{ ev.event_id }}</strong>
+                            {% if ev.payload.correlation_id %}
+                                <div class="text-muted">corr: {{ ev.payload.correlation_id }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            {% if ev.status == "PENDING" %}
+                                <span class="badge text-bg-warning">PENDING</span>
+                            {% elif ev.status == "REPLAYING" %}
+                                <span class="badge text-bg-info">REPLAYING</span>
+                            {% else %}
+                                <span class="badge text-bg-success">REPLAYED</span>
+                            {% endif %}
+                            <span class="small text-muted ms-1 font-monospace">#{{ ev.attempts }}</span>
+                        </div>
+
+                        <div class="col-6 col-md-3 small text-truncate" title="{{ ev.last_error }}">
+                            {{ ev.last_error }}
+                        </div>
+
+                        <div class="col-md-3 text-md-end">
+                            <button
+                                class="btn btn-sm btn-outline-secondary"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#dlq-{{ ev.pk }}"
+                            >
+                                {% trans "Деталі" %}
+                            </button>
+
+                            <form
+                                method="post"
+                                action="{% url 'delivery_ui:dlq_replay' ev.pk %}"
+                                class="d-inline js-replay-form"
+                                data-event-id="{{ ev.event_id }}"
+                            >
+                                {% csrf_token %}
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-dark"
+                                    {% if ev.status == "REPLAYING" %}disabled{% endif %}
+                                >
+                                    Replay
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="dlq-{{ ev.pk }}" class="collapse" data-bs-parent="#dlqAccordion">
+                    <div class="card-body">
+                        <div class="mb-2 small text-muted">
+                            target_url: <span class="font-monospace">{{ ev.target_url }}</span> ·
+                            created_at: <span class="font-monospace">{{ ev.created_at|date:"Y-m-d H:i:s" }}</span>
+                            {% if ev.replayed_at %}
+                                · replayed_at: <span class="font-monospace">{{ ev.replayed_at|date:"Y-m-d H:i:s" }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="small fw-semibold">last_error</div>
+                            <pre class="bg-light border rounded p-2 small font-monospace mb-0">{{ ev.last_error }}</pre>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="small fw-semibold mb-1">headers</div>
+                                <pre class="bg-light border rounded p-2 small font-monospace mb-0">{{ ev.headers|pprint }}</pre>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small fw-semibold mb-1">payload</div>
+                                <pre class="bg-light border rounded p-2 small font-monospace mb-0">{{ ev.payload|pprint }}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card">
+                <div class="card-body text-center text-muted py-5">
+                    {% trans "Записів у DLQ за вибраними критеріями не знайдено." %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        document.querySelectorAll(".js-replay-form").forEach((form) => {
+            form.addEventListener("submit", (e) => {
+                const eventId = form.dataset.eventId || "";
+                if (!window.confirm(`Підтвердити Replay для події ${eventId}?`)) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+{% endblock %}
