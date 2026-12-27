@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Каталог і слоти" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">{% trans "Каталог процедур і слоти" %}</h1>
+        <p class="text-muted mb-0">{% trans "Фільтрація процедур та доступних часових вікон лікарів." %}</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        {% if cache_meta.hit is True %}
+            <span class="badge text-bg-success"><i class="bi bi-lightning-charge me-1"></i>{% trans "Кеш актуальний" %}</span>
+        {% elif cache_meta.hit is False %}
+            <span class="badge text-bg-warning"><i class="bi bi-arrow-repeat me-1"></i>{% trans "Кеш оновлено / miss" %}</span>
+        {% else %}
+            <span class="badge text-bg-secondary">{% trans "Кеш: оберіть процедуру й дату" %}</span>
+        {% endif %}
+        {% if cache_meta.version %}
+            <span class="mono-id">v{{ cache_meta.version }}</span>
+        {% endif %}
+        {% if cache_meta.hit is not None and cache_meta.ttl_seconds %}
+            <span class="mono-id">TTL {{ cache_meta.ttl_seconds }}s</span>
+        {% endif %}
+    </div>
+</div>
+
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">{% trans "Код процедури" %}</label>
+            <input type="text" name="code" value="{{ filters.code }}" class="form-control" placeholder="CBC, TSH...">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">{% trans "Процедура" %}</label>
+            <select name="procedure" class="form-select">
+                <option value="">{% trans "Усі процедури" %}</option>
+                {% for p in procedures %}
+                    <option value="{{ p.id }}" {% if filters.procedure == p.id|stringformat:"s" %}selected{% endif %}>
+                        {{ p.code }} — {{ p.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">{% trans "Дата" %}</label>
+            <input type="date" name="date" value="{{ filters.date }}" class="form-control">
+        </div>
+        <div class="col-md-3 d-flex align-items-center gap-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="only_free" value="1" id="onlyFreeCheck"
+                       {% if filters.only_free %}checked{% endif %}>
+                <label class="form-check-label" for="onlyFreeCheck">{% trans "Лише вільні" %}</label>
+            </div>
+            <button type="submit" class="btn btn-primary ms-auto">{% trans "Застосувати" %}</button>
+        </div>
+    </div>
+</form>
+
+<h2 class="h5 mb-3">{% trans "Активні процедури" %}</h2>
+<div class="row g-3 mb-4">
+    {% for p in procedures %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm status-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="mono-id">{{ p.code }}</span>
+                    <span class="badge text-bg-light border">{{ p.duration_minutes }} {% trans "хв" %}</span>
+                </div>
+                <h3 class="h6 card-title">{{ p.name }}</h3>
+                {% if p.description %}
+                    <p class="card-text text-muted small mb-0">{{ p.description }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="alert alert-light border">{% trans "Процедур не знайдено." %}</div></div>
+    {% endfor %}
+</div>
+
+<h2 class="h5 mb-3">{% trans "Часові слоти (TimeSlot)" %}</h2>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>{% trans "Процедура" %}</th>
+                    <th>{% trans "Лікар" %}</th>
+                    <th>{% trans "Початок" %}</th>
+                    <th>{% trans "Кінець" %}</th>
+                    <th>{% trans "Статус" %}</th>
+                    <th class="text-end">{% trans "Дія" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slot in slots %}
+                <tr>
+                    <td><span class="mono-id me-1">{{ slot.procedure.code }}</span>{{ slot.procedure.name }}</td>
+                    <td>{{ slot.doctor.get_full_name|default:slot.doctor.username }}</td>
+                    <td>{{ slot.start_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ slot.end_at|date:"H:i" }}</td>
+                    <td>
+                        {% if slot.is_booked %}
+                            <span class="badge text-bg-secondary">{% trans "Зайнято" %}</span>
+                        {% else %}
+                            <span class="badge text-bg-success">{% trans "Вільно" %}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if not slot.is_booked and request.user.role == "Patient" %}
+                            <a href="{% url 'bookings:create_from_slot' slot.id %}" class="btn btn-sm btn-outline-primary">
+                                {% trans "Забронювати" %}
+                            </a>
+                        {% elif can_manage_slots and slot.doctor_id == request.user.id or request.user.is_superuser or request.user.role == "LabAdmin" %}
+                            <span class="text-muted small">{% trans "Керування через API" %}</span>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">{% trans "Слотів за обраними фільтрами немає." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

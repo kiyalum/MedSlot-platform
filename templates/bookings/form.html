@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Нове бронювання" %}{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-3">{% trans "Створити бронювання" %}</h1>
+
+<form method="post" class="card shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">{% trans "Оберіть вільний слот" %}</label>
+            <select name="slot_id" class="form-select" required>
+                {% for slot in slots %}
+                    <option value="{{ slot.id }}" {% if selected_slot and selected_slot.id == slot.id %}selected{% endif %}>
+                        {{ slot.start_at|date:"Y-m-d H:i" }} — {{ slot.procedure.code }} ({{ slot.doctor.username }})
+                    </option>
+                {% empty %}
+                    <option value="" disabled>{% trans "Немає вільних слотів" %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">{% trans "Підтвердити" %}</button>
+            <a href="{% url 'bookings:list' %}" class="btn btn-outline-secondary">{% trans "Назад" %}</a>
+        </div>
+    </div>
+</form>
+{% endblock %}

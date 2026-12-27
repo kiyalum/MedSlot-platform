@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Бронювання" %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-1">{% trans "Бронювання" %}</h1>
+        <p class="text-muted mb-0">{% trans "Скоуп залежить від ролі: пацієнт бачить свої, лікар — призначені йому." %}</p>
+    </div>
+    {% if request.user.role == "Patient" or request.user.role == "LabAdmin" or request.user.is_superuser %}
+        <a href="{% url 'bookings:create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>{% trans "Нове бронювання" %}
+        </a>
+    {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-4 col-md-3">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">{% trans "Усі статуси" %}</option>
+            {% for value, label in statuses %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>{% trans "Процедура" %}</th>
+                    <th>{% trans "Пацієнт" %}</th>
+                    <th>{% trans "Лікар" %}</th>
+                    <th>{% trans "Час слоту" %}</th>
+                    <th>{% trans "Статус" %}</th>
+                    <th>{% trans "Замовлення" %}</th>
+                    <th class="text-end">{% trans "Дії" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td class="mono-id">{{ b.id }}</td>
+                    <td>{{ b.procedure.code }} — {{ b.procedure.name }}</td>
+                    <td>{{ b.patient.username }}</td>
+                    <td>{{ b.doctor.username }}</td>
+                    <td>{{ b.slot.start_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        {% if b.status == "CONFIRMED" %}
+                            <span class="badge text-bg-success">{{ b.get_status_display }}</span>
+                        {% elif b.status == "CANCELLED" %}
+                            <span class="badge text-bg-danger">{{ b.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">{{ b.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if b.order %}
+                            <a href="{% url 'bookings:order_detail' b.order.pk %}" class="mono-id text-decoration-none">
+                                {{ b.order.external_id }}
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if b.status != "CANCELLED" %}
+                            <form action="{% url 'bookings:cancel' b.pk %}" method="post" class="d-inline"
+                                  onsubmit="return confirm('{% trans 'Скасувати бронювання?' %}');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">{% trans "Скасувати" %}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">{% trans "Бронювань немає." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
